@@ -1,0 +1,113 @@
+<!--
+  Every step and constant drawn here was read out of the source, not restated from memory.
+
+  every phrasing gives one BM25 list, expansion on, capped per document
+                                                lib/knowledge/search/Hybrid.ts  hybridSearch (scoreQuery, capChunksPerDocument)
+  every distinct dense text embedded in ONE call, before any list is built
+                                                lib/knowledge/search/Hybrid.ts  hybridSearch (densePort.embedQueries)
+  query prefix per model                        lib/content/Embedding.ts  EMBEDDING_MODELS.queryPrefix, queryAffixesOf
+  cut to contextTokens x 3 characters           lib/content/Embedding.ts  truncateForModel, CHARACTERS_PER_TOKEN
+  brute-force scan of every row, int8 dot x the row's stored scale
+                                                lib/knowledge/search/DenseIndexFile.ts  denseNeighbours
+                                                lib/knowledge/search/util/VectorUtil.ts  dotInt8
+  best part per parent key doc#anchor#ordinal   lib/knowledge/search/DenseIndexFile.ts  denseNeighbours (bestScorePerParent)
+  top depth, no threshold, ties to the lower key
+                                                lib/knowledge/search/util/VectorUtil.ts  topK
+  neighbour materialised from the BM25 chunk, unknown chunk dropped
+                                                lib/knowledge/search/Hybrid.ts  hitFromDenseNeighbourChunk, chunkByFusionKey
+                                                lib/knowledge/search/Bm25.ts  hitFromChunk
+  k = 60                                        lib/knowledge/search/util/RankFusionUtil.ts  RECIPROCAL_RANK_CONSTANT
+  rating applied once per document in the fusion
+                                                lib/knowledge/search/Hybrid.ts  reliabilityWeightFor -> reciprocalRankFusion
+  list depth max(top, 50) x (phrasings + dense texts)
+                                                lib/knowledge/search/Hybrid.ts  rankedListDepth
+  3 reserved per language                       lib/knowledge/search/Bm25.ts  DOCUMENTS_RESERVED_PER_LANGUAGE
+  cap 3 chunks per document, then the limit     lib/knowledge/search/Bm25.ts  capChunksPerDocumentKeepingReserved
+  a failed embedding call makes the whole answer lexical
+                                                lib/knowledge/search/Hybrid.ts  hybridSearch catch -> 'embedding-failed'
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="880" viewBox="0 0 680 880" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <title>One hybrid search, end to end</title>
+  <desc>Every phrasing gives a BM25 list and a dense list. The dense side embeds every phrasing in one call, scans every stored row, keeps each chunk's best part, takes the top of the ranking with no threshold and turns each neighbour back into the chunk the BM25 index holds. Reciprocal rank fusion with k of 60 merges the lists, the rating weighs each document once, each language keeps three documents, and hits carry a rank and the rankers that found them but never a score.</desc>
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto">
+      <path d="M0,0 L8,4.5 L0,9 z" fill="#73726c"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="678" height="878" rx="16" fill="#FAF9F5" stroke="#ECE7DC" stroke-width="1.5"/>
+
+  <text x="40" y="46" font-size="18" font-weight="500" fill="#3d3d3a">One hybrid search, end to end</text>
+  <text x="40" y="68" font-size="13" fill="#73726c">two lists per phrasing — merged by position, never by score</text>
+
+  <!-- the phrasings -->
+  <rect x="200" y="92" width="280" height="56" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="340" y="116" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">the phrasings</text>
+  <text x="340" y="134" font-size="12" fill="#5F5E5A" text-anchor="middle">query · --also · --en · --nl</text>
+
+  <!-- split -->
+  <path d="M340,148 L340,168 L170,168 L170,190" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M340,168 L510,168 L510,190" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="250" y="161" font-size="11" fill="#73726c" text-anchor="middle">lexical</text>
+  <text x="430" y="161" font-size="11" fill="#73726c" text-anchor="middle">dense</text>
+
+  <!-- lexical column -->
+  <rect x="40" y="190" width="260" height="56" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="170" y="214" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">one BM25 list per phrasing</text>
+  <text x="170" y="232" font-size="12" fill="#185FA5" text-anchor="middle">expansion on · ≤ 3 chunks per document</text>
+
+  <text x="184" y="300" font-size="11" fill="#73726c">the glossary expansion</text>
+  <text x="184" y="315" font-size="11" fill="#73726c">never reaches the dense side</text>
+
+  <!-- dense column -->
+  <rect x="380" y="190" width="260" height="56" rx="8" fill="#FAECE7" stroke="#F3D2C5"/>
+  <text x="510" y="214" font-size="14" font-weight="500" fill="#712B13" text-anchor="middle">embed every phrasing</text>
+  <text x="510" y="232" font-size="12" fill="#993C1D" text-anchor="middle">one call · query prefix · length cut</text>
+
+  <path d="M510,246 L510,266" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="380" y="266" width="260" height="56" rx="8" fill="#FAECE7" stroke="#F3D2C5"/>
+  <text x="510" y="290" font-size="14" font-weight="500" fill="#712B13" text-anchor="middle">scan every stored row</text>
+  <text x="510" y="308" font-size="12" fill="#993C1D" text-anchor="middle">int8 dot product × the row's scale</text>
+
+  <path d="M510,322 L510,342" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="380" y="342" width="260" height="56" rx="8" fill="#FAECE7" stroke="#F3D2C5"/>
+  <text x="510" y="366" font-size="14" font-weight="500" fill="#712B13" text-anchor="middle">best part per chunk</text>
+  <text x="510" y="384" font-size="12" fill="#993C1D" text-anchor="middle">parts fuse on doc#anchor#ordinal</text>
+
+  <path d="M510,398 L510,418" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="380" y="418" width="260" height="56" rx="8" fill="#FAECE7" stroke="#F3D2C5"/>
+  <text x="510" y="442" font-size="14" font-weight="500" fill="#712B13" text-anchor="middle">take the top of the ranking</text>
+  <text x="510" y="460" font-size="12" fill="#993C1D" text-anchor="middle">no similarity threshold</text>
+
+  <path d="M510,474 L510,494" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="380" y="494" width="260" height="56" rx="8" fill="#FAECE7" stroke="#F3D2C5"/>
+  <text x="510" y="518" font-size="14" font-weight="500" fill="#712B13" text-anchor="middle">back to the BM25 chunk</text>
+  <text x="510" y="536" font-size="12" fill="#993C1D" text-anchor="middle">same hitFromChunk as a lexical hit</text>
+
+  <!-- converge -->
+  <path d="M170,246 L170,590" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M510,550 L510,590" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="120" y="590" width="440" height="72" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="340" y="614" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">reciprocal rank fusion · k = 60</text>
+  <text x="340" y="632" font-size="12" fill="#185FA5" text-anchor="middle">the rating weighs each document once, over every list</text>
+  <text x="340" y="649" font-size="11" fill="#185FA5" text-anchor="middle">every list reaches max(top, 50) × number of lists</text>
+
+  <path d="M340,662 L340,686" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="120" y="686" width="440" height="56" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="340" y="710" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">cut to the limit</text>
+  <text x="340" y="728" font-size="12" fill="#185FA5" text-anchor="middle">3 documents kept per language · ≤ 3 chunks per document</text>
+
+  <path d="M340,742 L340,766" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="120" y="766" width="440" height="56" rx="8" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="340" y="790" font-size="14" font-weight="500" fill="#27500A" text-anchor="middle">hits carry rank and matchedRankers</text>
+  <text x="340" y="808" font-size="12" fill="#3B6D11" text-anchor="middle">bm25, dense or both · never a score</text>
+
+  <text x="340" y="852" font-size="11" fill="#73726c" text-anchor="middle">if the one embedding call fails, the whole answer is lexical — fallback: embedding-failed</text>
+</svg>

@@ -1,0 +1,19 @@
+## Required output
+
+This is prompt {{PROMPT_NUMBER}} of {{PROMPT_COUNT}}. The documents for this task are split across
+several prompts, so this one covers **only the documents listed above**. Do not answer the whole
+task yet, and do not speculate about what the other documents might contain.
+
+Produce **findings**, not a finished document — they get merged in a later step:
+
+- Group them by the question or theme they speak to, not by document.
+- Every finding is one or two sentences, each with its citation (document path + anchor).
+- Quote figures, dates and names exactly as the document writes them.
+- Say what these documents contribute to the task, and where they contradict each other.
+- Mark anything visual you read off a chart, diagram or colour with `[from the figure]`, and
+  anything you are unsure of with `[uncertain]`.
+
+End with a short list headed **Not found here**: what the task asks for that these particular
+documents do not answer. That list is what stops the merge step from assuming silence means absence.
+
+Output the findings and nothing else.

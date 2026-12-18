@@ -1,0 +1,104 @@
+/* The single definition of every colour `vkb open`'s page uses; `lib/ui/Theme.spec.ts` holds every
+   other file to reading these names and checks every contrast pair.
+
+   Light is the bare `:root` default. Dark is layered over it twice: a media query for readers who never
+   chose, and `[data-theme]` so an explicit choice beats the OS in both directions. Values are written
+   once, in the `--dark-*` / `--light-*` palettes; the three blocks only point the live names at one.
+   A channel triple (`--surface-rgb`) sits beside a hex so translucent surfaces keep working in both themes. */
+
+:root{
+  /* ---- dark ---- */
+  --dark-bg:#0b0b0f; --dark-surface:#14141b; --dark-surface2:#1c1c26; --dark-border:#2a2a38;
+  /* `--ink3` is the quietest ink; it must clear 4.5:1 on its lightest real ground, the accent wash of a
+     focused row, while staying distinct from `--ink2`. */
+  --dark-ink:#e8e8f0; --dark-ink2:#a8a8bc; --dark-ink3:#8f8fab;
+  /* `--accent-edge` is the accent as a stroke (focus ring, hover border), named apart because a stroke
+     needs 3:1 against grounds and the fills it outlines, which a text-weight fill does not give. */
+  --dark-accent:#8f81f7; --dark-accent-edge:#7466d2;
+  --dark-ok:#4ade80; --dark-warn:#fbbf24; --dark-bad:#fa8080;
+  --dark-surface-rgb:20,20,27;
+  --dark-backdrop:rgba(0,0,0,.6);
+  --dark-shadow:0 12px 30px rgba(0,0,0,.55);
+  /* Ink printed on a filled warning chip: a property of the fill, not of the theme. */
+  --dark-on-warn:#111111;
+  /* Washes and lines are stated per theme rather than derived, because an alpha reads differently over
+     black and white. `--action` fills a primary button: white on `--accent` is too faint to read. */
+  --dark-ok-wash:rgba(74,222,128,.07); --dark-ok-line:rgba(74,222,128,.32);
+  --dark-warn-wash:rgba(251,191,36,.07); --dark-warn-line:rgba(251,191,36,.38);
+  --dark-bad-wash:rgba(250,128,128,.08); --dark-bad-line:rgba(250,128,128,.38);
+  --dark-accent-wash:rgba(143,129,247,.16);
+  --dark-action:#6453d6; --dark-on-action:#ffffff;
+  /* The Labels tab's row states. `--ignored-dim` is a number per theme because one opacity leaves
+     different contrast on each ground. */
+  --dark-ok-fill:rgba(74,222,128,.16); --dark-bad-fill:rgba(250,128,128,.16); --dark-bad-fill-hover:rgba(250,128,128,.24);
+  --dark-ignored-dim:.62;
+
+  /* ---- light ---- not the dark values inverted: each colour is chosen for contrast on white. */
+  --light-bg:#f6f6fa; --light-surface:#ffffff; --light-surface2:#eeeef4; --light-border:#dcdce6;
+  --light-ink:#16161f; --light-ink2:#4c4c60; --light-ink3:#66667f;
+  --light-accent:#6340d8; --light-accent-edge:#8b6ae4;
+  --light-ok:#0f6b31; --light-warn:#885305; --light-bad:#b01f1f;
+  --light-surface-rgb:255,255,255;
+  /* Softer than dark: a heavy veil over a white page reads as a broken render. */
+  --light-backdrop:rgba(22,22,31,.32);
+  --light-shadow:0 12px 30px rgba(70,70,100,.18);
+  --light-on-warn:#ffffff;
+  --light-ok-wash:rgba(15,107,49,.09); --light-ok-line:rgba(15,107,49,.38);
+  --light-warn-wash:rgba(136,83,5,.09); --light-warn-line:rgba(136,83,5,.40);
+  --light-bad-wash:rgba(176,31,31,.08); --light-bad-line:rgba(176,31,31,.38);
+  --light-accent-wash:rgba(99,64,216,.10);
+  --light-action:#6340d8; --light-on-action:#ffffff;
+  --light-ok-fill:rgba(15,107,49,.14); --light-bad-fill:rgba(176,31,31,.14); --light-bad-fill-hover:rgba(176,31,31,.21);
+  --light-ignored-dim:.70;
+
+  /* ---- the live names ---- everything else reads only these. */
+  --bg:var(--light-bg); --surface:var(--light-surface); --surface2:var(--light-surface2); --border:var(--light-border);
+  --ink:var(--light-ink); --ink2:var(--light-ink2); --ink3:var(--light-ink3);
+  --accent:var(--light-accent); --accent-edge:var(--light-accent-edge);
+  --ok:var(--light-ok); --warn:var(--light-warn); --bad:var(--light-bad);
+  --surface-rgb:var(--light-surface-rgb);
+  --backdrop:var(--light-backdrop); --shadow:var(--light-shadow);
+  --on-warn:var(--light-on-warn);
+  --ok-wash:var(--light-ok-wash); --ok-line:var(--light-ok-line);
+  --warn-wash:var(--light-warn-wash); --warn-line:var(--light-warn-line);
+  --bad-wash:var(--light-bad-wash); --bad-line:var(--light-bad-line);
+  --accent-wash:var(--light-accent-wash); --action:var(--light-action); --on-action:var(--light-on-action);
+  --ok-fill:var(--light-ok-fill); --bad-fill:var(--light-bad-fill); --bad-fill-hover:var(--light-bad-fill-hover); --ignored-dim:var(--light-ignored-dim);
+  color-scheme:light;
+}
+
+/* Dark from the OS, unless the reader explicitly chose light. */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:var(--dark-bg); --surface:var(--dark-surface); --surface2:var(--dark-surface2); --border:var(--dark-border);
+    --ink:var(--dark-ink); --ink2:var(--dark-ink2); --ink3:var(--dark-ink3);
+    --accent:var(--dark-accent); --accent-edge:var(--dark-accent-edge);
+    --ok:var(--dark-ok); --warn:var(--dark-warn); --bad:var(--dark-bad);
+    --surface-rgb:var(--dark-surface-rgb);
+    --backdrop:var(--dark-backdrop); --shadow:var(--dark-shadow);
+    --on-warn:var(--dark-on-warn);
+    --ok-wash:var(--dark-ok-wash); --ok-line:var(--dark-ok-line);
+    --warn-wash:var(--dark-warn-wash); --warn-line:var(--dark-warn-line);
+    --bad-wash:var(--dark-bad-wash); --bad-line:var(--dark-bad-line);
+    --accent-wash:var(--dark-accent-wash); --action:var(--dark-action); --on-action:var(--dark-on-action);
+    --ok-fill:var(--dark-ok-fill); --bad-fill:var(--dark-bad-fill); --bad-fill-hover:var(--dark-bad-fill-hover); --ignored-dim:var(--dark-ignored-dim);
+    color-scheme:dark;
+  }
+}
+
+/* The reader's own choice, which beats the operating system either way. */
+:root[data-theme="dark"]{
+  --bg:var(--dark-bg); --surface:var(--dark-surface); --surface2:var(--dark-surface2); --border:var(--dark-border);
+  --ink:var(--dark-ink); --ink2:var(--dark-ink2); --ink3:var(--dark-ink3);
+  --accent:var(--dark-accent); --accent-edge:var(--dark-accent-edge);
+  --ok:var(--dark-ok); --warn:var(--dark-warn); --bad:var(--dark-bad);
+  --surface-rgb:var(--dark-surface-rgb);
+  --backdrop:var(--dark-backdrop); --shadow:var(--dark-shadow);
+  --on-warn:var(--dark-on-warn);
+  --ok-wash:var(--dark-ok-wash); --ok-line:var(--dark-ok-line);
+  --warn-wash:var(--dark-warn-wash); --warn-line:var(--dark-warn-line);
+  --bad-wash:var(--dark-bad-wash); --bad-line:var(--dark-bad-line);
+  --accent-wash:var(--dark-accent-wash); --action:var(--dark-action); --on-action:var(--dark-on-action);
+  --ok-fill:var(--dark-ok-fill); --bad-fill:var(--dark-bad-fill); --bad-fill-hover:var(--dark-bad-fill-hover); --ignored-dim:var(--dark-ignored-dim);
+  color-scheme:dark;
+}

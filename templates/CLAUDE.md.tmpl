@@ -1,0 +1,249 @@
+<!-- vkb:managed:start -->
+<!-- Everything between the vkb:managed markers is written by vkb (`vkb init`, refreshed by
+     `vkb update`) from templates/CLAUDE.md.tmpl. Edits inside this region are overwritten on the
+     next `vkb update` — put anything of your own in "Local conventions" at the bottom of this
+     file, which vkb never touches. -->
+
+# {{CORPUS_NAME}} — working agreements for AI assistants
+
+This is a **vkb** (variable knowledge base) working directory: a self-contained, disconnected copy
+of one or more source corpora plus the knowledge base built from them. You operate only here and
+never touch the original sources. These agreements bind every session here, main thread and
+subagents alike. This file is deliberately short — every procedure it names is spelled out in the
+**vkb skill** (invoke it for anything beyond a quick question), and the skill's rules are the same
+rules as these, in full.
+
+## Layout
+- `{{DOCS_DIR}}/` — the working copy of the sources. **Read-only: never write here.** It is a mirror
+  refreshed by `vkb sync`; when the corpus draws from several sources each populates its own folder
+  (its *mount*), the first segment of every document path.
+- `{{KB_DIR}}/` — the **system** knowledge base: cards, `_extracted/` (one folder per document,
+  holding its mechanical `text.txt`, its `meta.json` sidecar, the joined `full.txt`, its rendered
+  `pages/` and its `pictures/` — one crop and one description per picture), the search index, the
+  glossary, INDEX.md. vkb machinery — never put documents meant for the user here. INDEX.md is
+  generated; never edit it.
+  **Read `full.txt` when you are writing, `text.txt` when you are checking.** The join is the
+  extraction plus everything the extractor recorded that the flowing text never carried (a
+  reviewer's comment, a chart's plotted values, a tracked deletion, links, a PDF's outline, headers
+  and footers) plus whatever an agent wrote about a picture, each fenced `[[vkb:…]]` on a line of its
+  own so vkb's bookkeeping is never mistaken for the document's words. A **verifying** pass asks for
+  `vkb context --extracted-only` instead — the same text with no picture description in it — because
+  a claim resting on a picture is checked against that picture's crop or its rendered page, never
+  against another agent's description of it.
+- `{{OUTPUT_DIR}}/` — every Markdown document written **for the user to read**. No prescribed
+  structure. **Write-only for the workflow: never read from it** to answer a question or build a
+  new deliverable (see "Cards are search signals").
+- `.vkb/config.json` — local config. The source paths are **not** in this directory: never look for
+  them, and never read outside this working directory. Every path handed to vkb is relative to
+  `{{DOCS_DIR}}/`; `vkb source list` names the mounts without their paths.
+
+## The vkb CLI
+`vkb` runs from anywhere in this directory. The commands, one line each — the full semantics and
+every flag are in the vkb skill's Commands section:
+- `vkb sync`, and `vkb open` — the local UI in the browser where the user syncs, labels, rates and
+  configures — are **the user's commands; never run them yourself**, not even without a browser: the
+  model you need is `vkb embed serve`'s, below. `vkb new [--done] [--json]` — the
+  worklist and its checkpoint. `vkb search --nl "<terms>" --en "<terms>" [--also …] [--lexical]
+  [--top N] [--json]` — BM25 over cards and texts fused with retrieval by meaning (the default;
+  `--lexical` leaves the model out); **always ask in both languages**, each keeping its own best 3
+  documents in the answer; `--also` fuses more phrasings; a hit marked `dense` alone shares no word
+  with the query. A hit that matched a card
+  says `(matched on its summary)` and shows nothing of it. `vkb context "<regex>"` — exact-string
+  sweep with anchors; `--anchor "slide 12" "<relpath>"` prints one anchor. `vkb acronym "<a>" "<b>"
+  …` — glossary lookup, all terms in one call. `vkb doc "<relpath>"` — facts, history and the real
+  card path (`--card` renders the card for a person: never use it). `vkb coverage --nl <file> --en
+  <file>` — a draft and its translation read as queries (`cited` / `UNCITED`).
+- `vkb card packet "<card path>"` — card, document map and extraction in one read, in parts
+  (`--part N`); run it first. `vkb card fill "<card path>"` — your authored fields as JSON on
+  **stdin**, never by editing the file (`--restamp` on the final fill of a re-read card). Run both
+  **only on the card you were handed to write**: `vkb card packet` prints any card in full.
+  `vkb card move` — adopt the card of a moved *and* edited document, before `vkb new --done` (sync
+  holds the old card until then). `vkb card new "<relpath>"` — scaffold. Cards are not verified:
+  `vkb card verify` and `vkb batch prepare verify` only exit 1 saying so.
+- `vkb batch prepare describe | verify-pictures | create [--json]` — one stage's workflow scripts,
+  each agent's packet already embedded in its prompt, plus the `driver` that runs every one of them — that is the path you hand
+  the runner.
+- `vkb glossary add "<term>" "<meaning>" [--context "…"] [--uncertain] [--new-sense]` — locked and
+  additive; the only way the glossary is written. `vkb glossary scan [--pending]` only reports.
+- `vkb render "<relpath>" [--page N]` — **fallback only**; sync pre-renders (a `[keynote]` render has
+  lost every chart and highlight — a converter failure, never a finding). `vkb diff "<relpath>"` —
+  against the previous version. `vkb extract fill "<relpath>"` — your reading of an image, on stdin:
+  what only the pixels carry (colour codes, connector styles, the legend, what is illegible), every
+  charted value marked `[labelled]` or `[measured: …]`; an image is unpaginated — cite it, never a
+  region or page.
+- `vkb lint` · `vkb status` · `vkb embed serve` (once, in the background, at the top of a session
+  that searches — every search fuses the model in by default — it holds the embedding model, with no page and no token; stop it at
+  the end; never inside a fan-out) · `vkb embed status` (`install` downloads hundreds of MB — the
+  user's call) · `vkb copilot brief "<task>"`.
+
+## Sync is the user's command; processing happens on request
+**Never run `vkb sync`, and never open a session by running it.** The user syncs in their own
+terminal and then asks you to process what arrived. A normal session therefore starts with **no vkb
+command beyond `vkb embed serve`**: answer the question asked (search first, cite anchors) and leave the worklist
+alone. If a document has no extraction yet, say so and ask for a sync — never sync to unblock
+yourself, and report a source sync could not reach rather than treating the run as up to date.
+
+## Processing what the user synced — invoke the vkb skill; these invariants hold throughout
+- **`vkb new` is the authoritative worklist** — every section, re-derived from the corpus (the sync
+  ran in someone else's terminal). Process every document it lists; when done, `vkb new --done`
+  after `vkb lint` passes. Fill the card **at the path `vkb new` prints** — never one derived from
+  the document's name (two documents can share a filename; the derived path opens the other's card).
+- Cards are written only through `vkb card fill`, the glossary only through `vkb glossary add`
+  (locked, additive; exit 2 `undecided-sense` wrote nothing because the term already means something
+  else — drop a paraphrase and reuse the glossary's wording, re-run a genuinely different sense with
+  `--new-sense`, never retry blindly). Never edit
+  either file by hand. A card is retired through its `status` field (`archived`, `duplicate`), never
+  by deleting it — sync scaffolds a stub for any document without a card.
+- **The pictures come before the cards.** `vkb new` lists every picture nobody has described, or
+  whose description a check found unsound, and every description nobody has checked, keyed on the
+  **picture** and never on a document — one diagram pasted into three decks is one description,
+  stored in all three of their folders. Read the crop with `vkb picture packet`, write what it shows
+  with `vkb picture fill`, and let a *different* agent record the verdict with `vkb picture verify`.
+  **A description describes the picture, never its role in the document**: the same words are
+  spliced at every placement of it the corpus holds. A description is spliced into the joined text a
+  card reader gets, so describing after the cards were written would leave them all behind.
+  `vkb new --done` refuses while either list is non-empty. A picture found unsound a second time is
+  a person's call — report it with both checkers' notes, do not run a third round.
+- Around **four or more** pending items, process as a fan-out — one opus agent per document (or per
+  twenty picture keys), via
+  the `Workflow` tool and the scripts `vkb batch prepare describe`, then `verify-pictures`, then
+  `create`
+  generate (never one you author, and never `args` you build): run each stage's **driver**, the one
+  path that runs every script of that batch, and a single script only to redo one group. Three or
+  fewer, or a tool with no subagents at all, inline. In a fan-out **no agent runs a command that writes shared state**
+  (`vkb sync`, `vkb new --done`, `vkb index`, `vkb search` — which rebuilds the shared index in place whenever
+  any card is newer than it — `vkb card move`, `vkb update`, `vkb config set`, anything `--force`); only
+  `vkb glossary add` and each agent's own writer are safe by construction —
+  `vkb card fill` on its own card, `vkb picture fill` or `vkb picture verify` on the keys it was handed. **Images awaiting a read decision are settled by a human
+  before the fan-out, never inside it.**
+- A moved file is recognised by hash and migrated by sync; a file that moved *and* changed shows as
+  DELETED + NEW with a "possible move + edit" hint — check both extractions and, if it is one
+  document, `vkb card move "<old>" "<new>"` (the card then reports as `adopted` until re-read). The
+  card of a document that has left the corpus is removed by sync — nothing for you to do; `vkb lint`
+  reports one that is still there as `source-deleted`.
+
+## Source labels — what counts as corpus evidence
+`.vkb/labels.json`, when it exists, records which documents may be used at all: `blacklist` (the
+default — everything unlabelled is allowed) or `whitelist` (everything unlabelled is ignored), with
+labels `data` / `ignored` on files or folders: a document's label is the exact entry for its path,
+failing that the deepest labelled ancestor folder, failing that the mode default. **Only a document resolving to `data` is corpus
+evidence** — an ignored one is not source material for a card, a synthesis, an answer or an aside.
+Everything reached *through vkb* respects that automatically (an ignored document has no extraction,
+card or index entry). **Reading `{{DOCS_DIR}}/` directly is where the protection ends**: before using
+anything you opened, listed or grepped there yourself, resolve its label. Labels are a human's
+decision (the Labels tab of `vkb open`): never edit `labels.json` to bring a document into scope — say so and ask.
+
+The same file and the same screen carry a second, independent judgment: **how much we trust a
+document**, as a rating from none to five stars on a file or a folder, inherited the way a label is.
+It reorders a search — a hit from a document we rated low ranks lower, and is never removed — and
+every hit carries its `reliability:` line once anything here has been rated. Read it: when a claim
+rests only on sources we rated below three stars, say so where you make the claim, and when two
+sources disagree, lead with the higher-rated one and report the disagreement rather than quietly
+picking a side. A rating says how much we trust the **source**, never whether a particular **claim**
+is true. It is ours to set, like a label — never edit it, and ask if the ranking looks wrong.
+
+## Answering questions about the corpus
+- Start with `vkb search --nl "<terms>" --en "<terms>" --json`, with `vkb embed serve`
+  running (above) — **always both languages**, plus every other form you have (`--also`), in **one** call; read each hit's
+  `matched:` and `rankers:` lines. A hit is a pointer to a document and an anchor, never an answer:
+  open the extraction there. On zero or thin hits: drop qualifiers, `--top 30`,
+  then `vkb context` for an exact string, `vkb acronym` for an abbreviation, then grep `_extracted/`
+  inside the documents the search found, then the sidecar fields (`comments`, `emphasis`, `links`,
+  `charts` — a claim living only in a reviewer's comment reaches no `.txt`) — before reporting that
+  the corpus holds nothing, and report that as a finding naming what you searched for.
+- **"Everywhere X occurs" is a `vkb context` sweep with both caps raised and checked**
+  (`--max-hits 500 --per-file 100 --window 400 --json`): only `stoppedAtMaxHits: false` **and** an
+  empty `documentsCappedByPerFile` support "nowhere in the corpus as it now stands"; a scoped sweep
+  (`--path`, `--category`) supports only "not in <scope>". `hitCount` counts snippets, never
+  occurrences — never write a frequency from it. The archived predecessor
+  (`_extracted/<relpath>/previous.v<N>.txt`) is **never** searched — `--path` names documents, and an
+  archive is a file inside one — so `vkb diff "<relpath>"` is the only way to reach it, and the tool
+  for what changed.
+- Always cite the source document (path under `{{DOCS_DIR}}/`) and the slide/page anchor — never a
+  card. Prefer `--json` wherever the answer will be counted, grouped or handed to another command.
+  A hit tagged `[draft]`, `[archived]`, `[duplicate]` or `confidential` is still evidence of what
+  its document says; say so where you rest a claim on one. A `vkb context` scope naming nothing
+  exits non-zero rather than reporting no occurrences, and a `--window` wide enough to carry the
+  surrounding sentences usually settles the question from the hit list alone.
+- **An org chart is a dataset the org tool answers from**, never a document: `vkb status` lists each
+  attached one with the exact `teams-org query person …` line. Keep its `--folder` and `--file` for
+  `chain`, `reports`, `unit`, `units` and `describe` too, and use `batch` (one JSON request per stdin
+  line) for several questions in one turn; on exit 4 `AMBIGUOUS`, re-ask by a candidate's `id`. `batch`
+  exits 0 once the dataset loads, whatever its lines say: a failed line is
+  `{"id":…,"ok":false,"error":{…}}` with those same codes, so check `ok` on every line. Cite
+  an org fact as mount + question + person id + the answer's `dataset.contentHash`, because it has no
+  anchor and no card; pass `--contact` only when the task is about reaching people.
+
+## Cards are search signals; never read one
+A card's words decide which documents `vkb search` finds, and `vkb open` shows cards to the user.
+**No agent reads a card** except through `vkb search`, where a card only ranks its document: never
+open a file under `{{KB_DIR}}/{{SUMMARIES_DIR}}/`, nor `{{KB_DIR}}/INDEX.md` or a file under
+`{{KB_DIR}}/index/` (all carry card prose), never quote a card, never use `vkb doc --card`. Card prose can mislead and nothing
+verifies it. This directory's `.claude/settings.json` denies Claude's file tools all three; that does
+not stop `grep -r` or a script, so the rule is yours to keep. Writing a card goes through `vkb card packet` and `vkb card fill` only.
+Every overview, briefing or answer takes its facts, figures and quotations fresh from `_extracted/`
+(and, where a claim depends on layout, from the rendered page) — never from a card, another
+synthesis, a helper's notes, or anything in `{{OUTPUT_DIR}}/`, even when an existing output covers
+the same ground (the double work is expected). The one exception is the deliverable you are
+iterating on this session. A synthesis that returns to the corpus (see `vkb copilot brief`) is
+still derived: later deliverables take facts from the documents it cites.
+A workbook's extracted text carries **stored** values (`0.0685`, not 7%) and unmarked hidden
+rows/columns: read every figure through the sidecar's `columnFormats` and `hiddenRows` before
+quoting it.
+
+## Every deliverable gets adversarially reviewed
+An unverified overview, briefing or answer is a draft: a separate pass must try to **refute** it.
+(Cards are not reviewed — they are search signals, and nothing takes a fact from them.) Extraction emits text
+boxes in arbitrary order and charts, colours, icons and scales often yield no text, so watch for
+transposed labels, a value sliding into a neighbouring row, content that exists only in a chart or
+colour, an empty template element read as data, and two flat lists zipped in reading order.
+1. Any claim *"value X belongs to item Y"* is checked on the **rendered page**, never the text layer:
+   `{{KB_DIR}}/<render.directory>/page-<N>.png`, with **N from the anchor's own `renderedPage`**
+   (hidden slides are not exported; `renderedPage: null` makes the claim unverifiable). The sidecar's
+   `charts` block settles a *value*, never its *item* — pairing values to names by position is the
+   transposition itself. Fall back to `vkb render` only when the sidecar records `render.status:
+   "failed"`; when nothing can render the page, mark the claim unverifiable, do not assert it.
+2. "X appears nowhere" requires a corpus-wide search; otherwise write "not in the documents checked".
+3. Never correct a claim without quoting the original. 4. Corrections are unreviewed prose — verify
+   them separately. 5. When sources disagree, record both with provenance.
+6. An image's extracted text is an **authored reading**, not a measurement (`provenance:
+   "authored-reading"`; a `legibility` of `partial`/`none` means part of the picture is in no record):
+   verify it against the pixels in `{{DOCS_DIR}}/`, never against itself.
+7. **A picture description is an authored reading too, and a verifier does not read one.** Ask for
+   `vkb context --extracted-only` (or `vkb context --anchor "<anchor>" "<relpath>" --extracted-only`
+   for one unit): the mechanical extraction plus the sidecar's own blocks — a comment, a chart's
+   plotted values, a tracked deletion, the links, the outline — which are measurements and are ground
+   truth exactly as the text is, and **no picture description at all**. A claim resting on a picture
+   is then settled against that picture's crop (`{{KB_DIR}}/_extracted/<relpath>/pictures/<key>.png`)
+   or its rendered page, never against what another agent wrote about it.
+
+## Content language
+`content_language` is `{{CONTENT_LANGUAGE}}`. On the first session, check the extracted text of a few
+documents and run `vkb config set content_language <code>` if the dominant language differs. Card
+field names are fixed English JSON keys; what you write into them is in the corpus language, and a
+deliverable is written in it too unless the user asks otherwise. A corpus often holds documents in
+more than one language, so every search asks in both (`--nl`, `--en`).
+
+## Summary card format
+A card is a **JSON document** in `{{KB_DIR}}/{{SUMMARIES_DIR}}/<category>/`, named to be unique
+within its category (a document in the corpus root gets its card directly in
+`{{KB_DIR}}/{{SUMMARIES_DIR}}/`) — so never compute its path: `vkb new` and `vkb doc "<relpath>"` print
+the real one. Fill it with `vkb card fill`, never by editing the file: the authored fields are `title`,
+`language`, `date`, `status`, `confidential`, `purpose`, `keyPoints` (Markdown, one string) and
+`quality`. A card once carried a reader's `images` map too; a picture is described once per picture
+now, through `vkb picture fill`, and the description reaches a card's reader inside the joined text. **`keyPoints` names every important topic of the document, each with its anchor, in
+the words a deliverable would search for** — the people and decisions that matter go there too.
+`sourceVersion`, `sources` and `confidential.markers` are derived (`sourceVersion` is
+`"adopted"` after a `card move` nobody has re-read, `null` on a card predating stamping). A card
+once stated a kind of document too; it is worked out from the path now, wherever a card is shown. A card is an
+unfilled scaffold (`card stub`) while `purpose` or `keyPoints` is empty — that is the whole rule: a
+scaffold carries no template text, so there are no placeholders to leave behind. `confidential` is
+prefilled from the filename markers in `.vkb/config.json` — a starting point, not a verdict.
+The vkb skill's `card-guide.md` says what belongs in each field.
+
+<!-- vkb:managed:end -->
+
+## Local conventions
+
+_Everything below this heading is yours: vkb only ever rewrites the region between the
+`vkb:managed` markers above, so notes here survive every `vkb update`._

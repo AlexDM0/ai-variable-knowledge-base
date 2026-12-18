@@ -1,0 +1,101 @@
+<!--
+  A vkb working directory. Every name drawn here was verified against the source beside it.
+
+  "01 - Sources" / "02 - Knowledgebase" / "03 - Output"   DEFAULTS.docs_dir, kb_dir, output_dir   lib/constants/CorpusDefaults.ts
+  summaries/ , glossary.md                                DEFAULTS.summaries_dir, glossary_file   lib/constants/CorpusDefaults.ts
+  _extracted/ , index/                                    EXTRACTED, INDEX_DIR                    lib/platform/Paths.ts
+  one folder per document under _extracted/               extractionFolderFor, walkExtractionFolders  lib/platform/ExtractionLayout.ts
+    (no _rendered/ any more — the pages sit in the document's own folder)
+  orgcharts/                                              ORGCHARTS, ORGCHARTS_DIRECTORY_BASENAME lib/platform/Paths.ts, lib/constants/WorkingDirectoryFiles.ts
+  INDEX.md , manifest.json , changelog.jsonl , review.json  KB_INDEX_FILE, MANIFEST, CHANGELOG, REVIEW   lib/platform/Paths.ts
+    (these four sit under the knowledge base, not under .vkb/)
+  .vkb/config.json                                        CONFIG_FILE                             lib/platform/Paths.ts
+  .vkb/process-batch.workflow.js                          BATCH_WORKFLOW_SCRIPT                   lib/platform/Paths.ts
+  .vkb/labels.json                                        LABELS_FILE                             lib/corpus/SourceLabels.ts
+  .vkb/templates/                                         cpSync of TOOL_ROOT templates           lib/tooling/Init.ts
+  CLAUDE.md                                               AGENT_INSTRUCTIONS_BASENAME             lib/constants/WorkingDirectoryFiles.ts
+  no generated page at the root; vkb update step 9 removes old ones   lib/tooling/Update.ts
+  .gitignore written by the scaffold                      scaffoldWorkingDirectory                lib/tooling/Init.ts
+  the scaffolded directories                              scaffoldWorkingDirectory mkdirSync list lib/tooling/Init.ts
+  source paths live outside the working directory         PRIVATE_ROOT, privateConfigFile         lib/corpus/Source.ts
+  the working copy is a mirror, the source is read-only   mirror()                                lib/corpus/Mirror.ts
+  the output directory is write-only for the workflow     Brief.ts module docblock                lib/publish/copilot/Brief.ts
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="558" viewBox="0 0 680 558" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <title>What a vkb working directory contains</title>
+  <desc>A containment tree. The working directory holds 01 - Sources (a mirror of the source folder), 02 - Knowledgebase (summaries, _extracted with one folder per document, index, INDEX.md, glossary.md, manifest.json, changelog.jsonl, review.json, orgcharts), 03 - Output which is write-only for the workflow, a .vkb folder holding config.json, labels.json, the batch workflow script and templates, and the loose root files CLAUDE.md and .gitignore. The source folder and the private per-project config that names it both sit outside the working directory.</desc>
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto">
+      <path d="M0,0 L8,4.5 L0,9 z" fill="#73726c"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="678" height="556" rx="16" fill="#FAF9F5" stroke="#ECE7DC" stroke-width="1.5"/>
+
+  <text x="40" y="42" font-size="18" font-weight="500" fill="#3d3d3a">A vkb working directory</text>
+  <text x="40" y="62" font-size="13" fill="#73726c">what a working directory holds, and the two things that stay outside it</text>
+
+  <!-- outside: the source folder -->
+  <rect x="60" y="84" width="300" height="38" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="210" y="108" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">Source folder</text>
+
+  <!-- outside: the private per-project config -->
+  <rect x="380" y="84" width="240" height="38" rx="8" fill="#FAECE7" stroke="#F3D2C5"/>
+  <text x="500" y="108" font-size="11" font-weight="500" fill="#712B13" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">~/.vkb/&lt;project-id&gt;/config.json</text>
+
+  <!-- ============ the working directory itself ============ -->
+  <rect x="40" y="170" width="600" height="366" rx="14" fill="#F3F1EA" stroke="#E8E5D9"/>
+  <text x="56" y="194" font-size="11" font-weight="500" fill="#8a8880" letter-spacing="0.8">WORKING DIRECTORY</text>
+
+  <!-- 01 - Sources/ -->
+  <rect x="60" y="208" width="300" height="52" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="210" y="232" font-size="13" font-weight="500" fill="#444441" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">01 - Sources/</text>
+  <text x="210" y="250" font-size="12" fill="#5F5E5A" text-anchor="middle">mirror of the source</text>
+
+  <!-- 02 - Knowledgebase/ -->
+  <rect x="60" y="274" width="300" height="180" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="210" y="296" font-size="13" font-weight="500" fill="#444441" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">02 - Knowledgebase/</text>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" fill="#5F5E5A" text-anchor="middle">
+    <rect x="72"  y="308" width="134" height="22" rx="5" fill="#E9E6DC" stroke="#DEDACC"/><text x="139" y="323">summaries/</text>
+    <rect x="214" y="308" width="134" height="22" rx="5" fill="#E9E6DC" stroke="#DEDACC"/><text x="281" y="323">_extracted/</text>
+    <rect x="72"  y="336" width="134" height="22" rx="5" fill="#E9E6DC" stroke="#DEDACC"/><text x="139" y="351">index/</text>
+    <text x="281" y="351" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="9.5" fill="#8a8880">one folder per document</text>
+    <rect x="72"  y="364" width="134" height="22" rx="5" fill="#E9E6DC" stroke="#DEDACC"/><text x="139" y="379">INDEX.md</text>
+    <rect x="214" y="364" width="134" height="22" rx="5" fill="#E9E6DC" stroke="#DEDACC"/><text x="281" y="379">glossary.md</text>
+    <rect x="72"  y="392" width="134" height="22" rx="5" fill="#E9E6DC" stroke="#DEDACC"/><text x="139" y="407">manifest.json</text>
+    <rect x="214" y="392" width="134" height="22" rx="5" fill="#E9E6DC" stroke="#DEDACC"/><text x="281" y="407">changelog.jsonl</text>
+    <rect x="72"  y="420" width="134" height="22" rx="5" fill="#E9E6DC" stroke="#DEDACC"/><text x="139" y="435">review.json</text>
+    <rect x="214" y="420" width="134" height="22" rx="5" fill="#E9E6DC" stroke="#DEDACC"/><text x="281" y="435">orgcharts/</text>
+  </g>
+
+  <!-- 03 - Output/ -->
+  <rect x="60" y="468" width="300" height="52" rx="8" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="210" y="492" font-size="13" font-weight="500" fill="#27500A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">03 - Output/</text>
+  <text x="210" y="510" font-size="12" fill="#3B6D11" text-anchor="middle">write-only for the workflow</text>
+
+  <!-- .vkb/ -->
+  <rect x="380" y="208" width="240" height="152" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="500" y="230" font-size="13" font-weight="500" fill="#0C447C" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">.vkb/</text>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" fill="#185FA5" text-anchor="middle">
+    <rect x="392" y="242" width="216" height="22" rx="5" fill="#D7E7F7" stroke="#C3DBF2"/><text x="500" y="257">config.json</text>
+    <rect x="392" y="270" width="216" height="22" rx="5" fill="#D7E7F7" stroke="#C3DBF2"/><text x="500" y="285">labels.json</text>
+    <rect x="392" y="298" width="216" height="22" rx="5" fill="#D7E7F7" stroke="#C3DBF2"/><text x="500" y="313">process-batch.workflow.js</text>
+    <rect x="392" y="326" width="216" height="22" rx="5" fill="#D7E7F7" stroke="#C3DBF2"/><text x="500" y="341">templates/</text>
+  </g>
+
+  <!-- loose files in the root -->
+  <rect x="380" y="374" width="240" height="68" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="500" y="396" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">Loose files in the root</text>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" fill="#5F5E5A" text-anchor="middle">
+    <rect x="392" y="408" width="104" height="22" rx="5" fill="#E9E6DC" stroke="#DEDACC"/><text x="444" y="423">CLAUDE.md</text>
+    <rect x="504" y="408" width="104" height="22" rx="5" fill="#E9E6DC" stroke="#DEDACC"/><text x="556" y="423">.gitignore</text>
+  </g>
+
+  <!-- connectors last, so no fill paints over them -->
+  <path d="M210,122 L210,204" fill="none" stroke="#bfbdb0" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+  <text x="220" y="147" font-size="11" fill="#73726c">read-only</text>
+
+  <path d="M500,122 L500,204" fill="none" stroke="#bfbdb0" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+  <text x="490" y="140" font-size="11" fill="#73726c" text-anchor="end">source paths live here,</text>
+  <text x="490" y="154" font-size="11" fill="#73726c" text-anchor="end">never inside the working directory</text>
+</svg>

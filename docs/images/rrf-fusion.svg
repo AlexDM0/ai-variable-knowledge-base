@@ -1,0 +1,96 @@
+<!--
+  Every constant drawn here was read out of the source, not restated from memory.
+
+  reciprocal rank fusion, k = 60             lib/knowledge/search/util/RankFusionUtil.ts  RECIPROCAL_RANK_CONSTANT
+  contribution 1 / (k + rank), summed        lib/knowledge/search/util/RankFusionUtil.ts  reciprocalRankFusion
+  a lexical list is one query's BM25 ranking lib/knowledge/search/Bm25.ts  scoreQuery, searchMany
+  expansion applies to the lexical side only lib/knowledge/search/Hybrid.ts  hybridSearch
+  list depth, hybrid: max(top, 50) x queries x 2
+                                             lib/knowledge/search/Hybrid.ts  rankedListDepth
+  list depth, lexical only: max(top, 50) x queries
+                                             lib/knowledge/search/Bm25.ts  searchMany (rankedListLimit)
+  top default 12                             lib/knowledge/search/Bm25.ts  DEFAULT_SEARCH_RESULT_LIMIT
+  dense score is a dot product of L2-normalised
+  int8 rows, i.e. cosine                     lib/knowledge/search/DenseIndexFile.ts  denseNeighbours
+                                             lib/knowledge/search/util/VectorUtil.ts  normalise, dotInt8
+  parts fuse on their parent, best part wins lib/knowledge/search/DenseIndexFile.ts  denseNeighbours
+  a fused hit carries rank + matchedQueries,
+  and matchedRankers under hybrid, no score  lib/knowledge/search/Bm25.ts  FusedHit
+                                             lib/knowledge/search/Hybrid.ts  HybridHit
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="512" viewBox="0 0 680 512" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <title>Reciprocal rank fusion over several ranked lists</title>
+  <desc>Two lexical rankings and one dense ranking are merged by reciprocal rank fusion with k of 60; the result carries a rank and the queries that matched, and no score.</desc>
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto">
+      <path d="M0,0 L8,4.5 L0,9 z" fill="#73726c"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="678" height="510" rx="16" fill="#FAF9F5" stroke="#ECE7DC" stroke-width="1.5"/>
+
+  <text x="40" y="46" font-size="18" font-weight="500" fill="#3d3d3a">Merging rankings by position</text>
+  <text x="40" y="68" font-size="13" fill="#73726c">two scores are two scales — a position is the one unit every list shares</text>
+
+  <!-- column headers -->
+  <rect x="40" y="92" width="170" height="56" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="125" y="114" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">query A</text>
+  <text x="125" y="131" font-size="12" fill="#185FA5" text-anchor="middle">lexical BM25</text>
+  <text x="125" y="145" font-size="11" fill="#185FA5" text-anchor="middle">expansion applied</text>
+
+  <rect x="255" y="92" width="170" height="56" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="340" y="114" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">query B</text>
+  <text x="340" y="131" font-size="12" fill="#185FA5" text-anchor="middle">lexical BM25</text>
+  <text x="340" y="145" font-size="11" fill="#185FA5" text-anchor="middle">expansion applied</text>
+
+  <rect x="470" y="92" width="170" height="56" rx="8" fill="#FAECE7" stroke="#F3D2C5"/>
+  <text x="555" y="114" font-size="14" font-weight="500" fill="#712B13" text-anchor="middle">dense list</text>
+  <text x="555" y="131" font-size="12" fill="#993C1D" text-anchor="middle">cosine over int8 parts</text>
+  <text x="555" y="145" font-size="11" fill="#993C1D" text-anchor="middle">best part wins</text>
+
+  <!-- ranked rows -->
+  <rect x="40" y="158" width="170" height="22" rx="6" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="125" y="173" font-size="11" fill="#185FA5" text-anchor="middle">1</text>
+  <rect x="40" y="184" width="170" height="22" rx="6" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="125" y="199" font-size="11" fill="#185FA5" text-anchor="middle">2</text>
+  <rect x="40" y="210" width="170" height="22" rx="6" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="125" y="225" font-size="11" fill="#185FA5" text-anchor="middle">3</text>
+  <rect x="40" y="236" width="170" height="22" rx="6" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="125" y="251" font-size="11" fill="#185FA5" text-anchor="middle">4</text>
+
+  <rect x="255" y="158" width="170" height="22" rx="6" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="340" y="173" font-size="11" fill="#185FA5" text-anchor="middle">1</text>
+  <rect x="255" y="184" width="170" height="22" rx="6" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="340" y="199" font-size="11" fill="#185FA5" text-anchor="middle">2</text>
+  <rect x="255" y="210" width="170" height="22" rx="6" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="340" y="225" font-size="11" fill="#185FA5" text-anchor="middle">3</text>
+  <rect x="255" y="236" width="170" height="22" rx="6" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="340" y="251" font-size="11" fill="#185FA5" text-anchor="middle">4</text>
+
+  <rect x="470" y="158" width="170" height="22" rx="6" fill="#FAECE7" stroke="#F3D2C5"/>
+  <text x="555" y="173" font-size="11" fill="#993C1D" text-anchor="middle">1</text>
+  <rect x="470" y="184" width="170" height="22" rx="6" fill="#FAECE7" stroke="#F3D2C5"/>
+  <text x="555" y="199" font-size="11" fill="#993C1D" text-anchor="middle">2</text>
+  <rect x="470" y="210" width="170" height="22" rx="6" fill="#FAECE7" stroke="#F3D2C5"/>
+  <text x="555" y="225" font-size="11" fill="#993C1D" text-anchor="middle">3</text>
+  <rect x="470" y="236" width="170" height="22" rx="6" fill="#FAECE7" stroke="#F3D2C5"/>
+  <text x="555" y="251" font-size="11" fill="#993C1D" text-anchor="middle">4</text>
+
+  <!-- converge on the fusion -->
+  <path d="M125,258 L125,290 L250,290 L250,318" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M340,258 L340,318" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M555,258 L555,290 L430,290 L430,318" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="170" y="318" width="340" height="68" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="340" y="341" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">reciprocal rank fusion · k = 60</text>
+  <text x="340" y="359" font-size="12" fill="#185FA5" text-anchor="middle">1 / (60 + rank), summed over the lists</text>
+  <text x="340" y="376" font-size="11" fill="#185FA5" text-anchor="middle">each list max(top, 50) × queries × 2 deep before fusing</text>
+
+  <path d="M340,386 L340,410" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="170" y="410" width="340" height="52" rx="8" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="340" y="433" font-size="14" font-weight="500" fill="#27500A" text-anchor="middle">hits carry rank and matchedQueries</text>
+  <text x="340" y="451" font-size="12" fill="#3B6D11" text-anchor="middle">plus matchedRankers under hybrid · never a score</text>
+
+  <text x="340" y="490" font-size="11" fill="#73726c" text-anchor="middle">dense retrieval is just one more ranked list — not a second scoring system</text>
+</svg>

@@ -1,0 +1,103 @@
+<!-- Facts drawn here, and the file each was verified against.
+     the command: the port option, the no-browser flag, the page built before
+       the address is announced, the browser .................................... cli/open/OpenCommand.ts (openCommand, announceOnceThePageIsReady)
+     the two-stage stop, on SIGINT and SIGTERM, installed before the model ....... cli/embed/EmbeddingSession.ts (installTwoStageInterrupt)
+     the llama-server child, one per model per machine, its slot and record ..... cli/embed/EmbeddingSession.ts (holdEmbeddingModel), lib/content/Embedding.ts (claimServerSlot, publishServerRecord, removeServerRecord, EmbeddingServerRecord)
+     a slot another process already holds is reused, not loaded twice .......... cli/open/OpenCommand.ts (embedderReusingTheSlotHolder)
+     127.0.0.1, the bootstrap token traded for vkb_open_session_<port>, same-origin  lib/ui/server/OpenServer.ts (module header), lib/ui/server/util/LocalSessionUtil.ts (portScopedCookieName)
+     the page is Bun.build of lib/ui/web/, prepared before the announcement ..... lib/ui/server/OpenServer.ts (preparePage)
+     the route table as data, every read writes nothing ......................... lib/ui/server/OpenServer.ts (OPEN_API_ROUTES)
+     one mutating operation at a time, 409 naming it ............................. lib/ui/server/OperationRegistry.ts
+     the page polls GET /api/operation every 500 ms .............................. lib/ui/web/UseOperation.ts (OPERATION_POLL_MILLISECONDS)
+     the label feature's routes under /api/labels/ ............................... lib/corpus/label/server/LabelRoutes.ts
+     the operations are injected, built from the commands' data functions ....... cli/open/OpenOperations.ts, lib/ui/Contracts.ts (OpenOperations)
+     the operations that embed are handed the running embedder .................. cli/open/OpenOperations.ts (module header)
+     a refusal is thrown as OperationRefusal and answered as its status ......... lib/ui/Contracts.ts (OperationRefusal), lib/ui/server/OpenServer.ts -->
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="620" viewBox="0 0 680 620" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <title>vkb open: process, server, operations, page</title>
+  <desc>The vkb open process holds the embedding model — a llama-server child, or the holder already running — and starts a loopback server. The server serves the page, answers the API routes and keeps the operation registry. Routes call an injected OpenOperations object built from the commands' own data functions; the label routes are mounted under /api/labels/.</desc>
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto">
+      <path d="M0,0 L8,4.5 L0,9 z" fill="#73726c"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="678" height="618" rx="16" fill="#FAF9F5" stroke="#ECE7DC" stroke-width="1.5"/>
+
+  <text x="40" y="42" font-size="18" font-weight="500" fill="#3d3d3a">The one local UI</text>
+  <text x="40" y="64" font-size="13" fill="#73726c">the page asks; the commands' own functions answer, one operation at a time</text>
+
+  <!-- connectors -->
+  <path d="M420,117 L446,117" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M230,148 L230,180" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M123,246 L123,280" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M340,246 L340,280" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M550,246 L550,280" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M206,322 L246,322" fill="none" stroke="#bfbdb0" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+  <path d="M430,322 L456,322" fill="none" stroke="#bfbdb0" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+  <path d="M290,346 L290,366 L130,366 L130,382" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M390,346 L390,382" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M550,346 L550,382" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M445,448 L445,482" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <text x="244" y="170" font-size="11" fill="#73726c">starts</text>
+  <text x="226" y="312" font-size="11" fill="#73726c" text-anchor="middle">fetch</text>
+  <text x="443" y="312" font-size="11" fill="#73726c" text-anchor="middle">polls</text>
+
+  <!-- the process -->
+  <rect x="40" y="86" width="380" height="62" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="230" y="108" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">vkb open — the process</text>
+  <text x="230" y="124" font-size="11" fill="#854F0B" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">cli/open/OpenCommand.ts</text>
+  <text x="230" y="140" font-size="11" fill="#854F0B" text-anchor="middle">--port · two-stage stop · page built first · browser</text>
+
+  <!-- the model -->
+  <rect x="450" y="86" width="190" height="62" rx="8" fill="#FAECE7" stroke="#F3D2C5"/>
+  <text x="545" y="108" font-size="14" font-weight="500" fill="#712B13" text-anchor="middle">llama-server child</text>
+  <text x="545" y="125" font-size="11" fill="#993C1D" text-anchor="middle">one per model per machine</text>
+  <text x="545" y="140" font-size="11" fill="#993C1D" text-anchor="middle">a running holder is reused</text>
+
+  <!-- the server -->
+  <rect x="40" y="184" width="600" height="62" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="340" y="206" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">the server — 127.0.0.1 only</text>
+  <text x="340" y="222" font-size="11" fill="#185FA5" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">lib/ui/server/OpenServer.ts</text>
+  <text x="340" y="238" font-size="11" fill="#185FA5" text-anchor="middle">bootstrap token → session cookie · same-origin proof · JSON bodies</text>
+
+  <!-- the page -->
+  <rect x="40" y="284" width="166" height="62" rx="8" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="123" y="306" font-size="14" font-weight="500" fill="#27500A" text-anchor="middle">the page</text>
+  <text x="123" y="322" font-size="11" fill="#3B6D11" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">lib/ui/web/</text>
+  <text x="123" y="338" font-size="11" fill="#3B6D11" text-anchor="middle">built before announcing</text>
+
+  <!-- the routes -->
+  <rect x="250" y="284" width="180" height="62" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="340" y="306" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">/api/ routes</text>
+  <text x="340" y="322" font-size="11" fill="#185FA5" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">OPEN_API_ROUTES</text>
+  <text x="340" y="338" font-size="11" fill="#185FA5" text-anchor="middle">every read writes nothing</text>
+
+  <!-- the registry -->
+  <rect x="460" y="284" width="180" height="62" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="550" y="306" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">operation registry</text>
+  <text x="550" y="322" font-size="11" fill="#854F0B" text-anchor="middle">one at a time · a second is 409</text>
+  <text x="550" y="338" font-size="11" fill="#854F0B" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">GET /api/operation</text>
+
+  <!-- the label routes -->
+  <rect x="40" y="386" width="180" height="62" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="130" y="408" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">label routes</text>
+  <text x="130" y="424" font-size="11" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">/api/labels/…</text>
+  <text x="130" y="440" font-size="11" fill="#5F5E5A" text-anchor="middle">the commit, one request</text>
+
+  <!-- the operations -->
+  <rect x="250" y="386" width="390" height="62" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="445" y="408" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">OpenOperations — injected, not imported</text>
+  <text x="445" y="424" font-size="11" fill="#854F0B" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">cli/open/OpenOperations.ts</text>
+  <text x="445" y="440" font-size="11" fill="#854F0B" text-anchor="middle">the ones that embed are handed the running model</text>
+
+  <!-- the data functions -->
+  <rect x="250" y="486" width="390" height="62" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="445" y="508" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">the commands' own data functions</text>
+  <text x="445" y="524" font-size="11" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">runSync · statusFacts · lintReport · …</text>
+  <text x="445" y="540" font-size="11" fill="#5F5E5A" text-anchor="middle">what the CLI prints is what the route answers</text>
+
+  <text x="40" y="580" font-size="11" fill="#73726c">A refusal is thrown as OperationRefusal and answered as its status — nothing is exited on.</text>
+  <text x="40" y="596" font-size="11" fill="#73726c">No source path reaches the page: log, outcome and refusal are redacted first.</text>
+</svg>

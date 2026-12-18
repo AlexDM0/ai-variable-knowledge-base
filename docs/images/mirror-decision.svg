@@ -1,0 +1,110 @@
+<!-- Facts drawn here, and the file each was verified against.
+     an unlistable source folder is reported and its delete pass skipped .. lib/corpus/Mirror.ts mirrorDirectory
+     excluded names and symlinks are filtered out of the source listing ... lib/corpus/Mirror.ts EXCLUDED_NAMES, isExcluded
+     an excluded name already in the copy is protected from deletion ...... lib/corpus/Mirror.ts delete pass
+     anything in the copy the source no longer has is removed ............. lib/corpus/Mirror.ts delete pass
+     a missing copy or a differing size is copied without reading bytes ... lib/corpus/Mirror.ts compareWithSource
+     equal sizes hash both sides with SHA.256 ............................ lib/corpus/Mirror.ts compareWithSource, digestOf
+     an unreadable source is reported and never treated as a change ....... lib/corpus/Mirror.ts CopyDecision source.unreadable
+     the source mtime is carried over and decides nothing ................ lib/corpus/Mirror.ts utimesSync, lib/corpus/CLAUDE.md
+     a source is only ever read; the copy is made to match ............... lib/corpus/Mirror.ts mirror
+     a folder source is reached through readdirSync .................. lib/corpus/SourceMirror.ts sourceIsReachable -->
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="552" viewBox="0 0 680 552" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <title>One file through the mirror</title>
+  <desc>The decision ladder lib/corpus/Mirror.ts takes for a single file: skip excluded names and symlinks, delete what the source no longer has, copy on a size difference, otherwise hash both sides, and report anything unreadable without calling it a change.</desc>
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto">
+      <path d="M0,0 L8,4.5 L0,9 z" fill="#73726c"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="678" height="550" rx="16" fill="#FAF9F5" stroke="#ECE7DC" stroke-width="1.5"/>
+
+  <text x="48" y="36" font-size="18" font-weight="500" fill="#3d3d3a">One file through the mirror</text>
+  <text x="48" y="58" font-size="13" fill="#73726c">the source is only ever read; the copy is made to match it</text>
+
+  <!-- spine connectors -->
+  <path d="M179,124 L179,136" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="187" y="137" font-size="11" fill="#73726c">no</text>
+  <path d="M179,184 L179,196" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="187" y="197" font-size="11" fill="#73726c">no</text>
+  <path d="M179,244 L179,256" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="187" y="257" font-size="11" fill="#73726c">no</text>
+  <path d="M179,304 L179,316" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="187" y="317" font-size="11" fill="#73726c">no</text>
+  <path d="M179,364 L179,376" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="187" y="377" font-size="11" fill="#73726c">no</text>
+  <path d="M179,424 L179,436" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="187" y="437" font-size="11" fill="#73726c">no</text>
+
+  <!-- outcome connectors -->
+  <path d="M310,102 L362,102" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="334" y="96" font-size="11" fill="#73726c" text-anchor="middle">yes</text>
+  <path d="M310,162 L362,162" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="334" y="156" font-size="11" fill="#73726c" text-anchor="middle">yes</text>
+  <path d="M310,222 L362,222" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="334" y="216" font-size="11" fill="#73726c" text-anchor="middle">yes</text>
+  <path d="M310,282 L362,282" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="334" y="276" font-size="11" fill="#73726c" text-anchor="middle">yes</text>
+  <path d="M310,342 L362,342" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="334" y="336" font-size="11" fill="#73726c" text-anchor="middle">yes</text>
+  <path d="M310,402 L362,402" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="334" y="396" font-size="11" fill="#73726c" text-anchor="middle">yes</text>
+
+  <!-- rung 1 -->
+  <rect x="48" y="80" width="262" height="44" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="179" y="100" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Source folder unreadable?</text>
+  <text x="179" y="116" font-size="12" fill="#185FA5" text-anchor="middle">then nothing under it is touched</text>
+  <rect x="366" y="80" width="274" height="44" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="503" y="100" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">Report it and move on</text>
+  <text x="503" y="116" font-size="12" fill="#854F0B" text-anchor="middle">an unreadable folder deletes nothing</text>
+
+  <!-- rung 2 -->
+  <rect x="48" y="140" width="262" height="44" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="179" y="160" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Excluded name or symlink?</text>
+  <text x="179" y="176" font-size="11" fill="#185FA5" text-anchor="middle">.DS_Store · Thumbs.db · desktop.ini · .git · .vkb · .venv</text>
+  <rect x="366" y="140" width="274" height="44" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="503" y="160" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">Skip it</text>
+  <text x="503" y="176" font-size="12" fill="#5F5E5A" text-anchor="middle">and never delete it from the copy</text>
+
+  <!-- rung 3 -->
+  <rect x="48" y="200" width="262" height="44" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="179" y="220" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Gone from the source?</text>
+  <text x="179" y="236" font-size="12" fill="#185FA5" text-anchor="middle">in the copy, absent over there</text>
+  <rect x="366" y="200" width="274" height="44" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="503" y="220" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">Delete it from the copy</text>
+  <text x="503" y="236" font-size="12" fill="#5F5E5A" text-anchor="middle">a mirror, not an accumulation</text>
+
+  <!-- rung 4 -->
+  <rect x="48" y="260" width="262" height="44" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="179" y="280" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Absent, or a different size?</text>
+  <text x="179" y="296" font-size="12" fill="#185FA5" text-anchor="middle">size is a fact about content</text>
+  <rect x="366" y="260" width="274" height="44" rx="8" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="503" y="280" font-size="14" font-weight="500" fill="#27500A" text-anchor="middle">Copy it</text>
+  <text x="503" y="296" font-size="12" fill="#3B6D11" text-anchor="middle">settled without reading a byte</text>
+
+  <!-- rung 5 -->
+  <rect x="48" y="320" width="262" height="44" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="179" y="340" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Source will not hash?</text>
+  <text x="179" y="356" font-size="12" fill="#185FA5" text-anchor="middle">equal size, so both are read</text>
+  <rect x="366" y="320" width="274" height="44" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="503" y="340" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">Report it, change nothing</text>
+  <text x="503" y="356" font-size="12" fill="#854F0B" text-anchor="middle">unreadable is not evidence of change</text>
+
+  <!-- rung 6 -->
+  <rect x="48" y="380" width="262" height="44" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="179" y="400" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Do the digests differ?</text>
+  <text x="179" y="416" font-size="12" fill="#185FA5" text-anchor="middle">SHA-256 on both sides</text>
+  <rect x="366" y="380" width="274" height="44" rx="8" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="503" y="400" font-size="14" font-weight="500" fill="#27500A" text-anchor="middle">Copy it</text>
+  <text x="503" y="416" font-size="12" fill="#3B6D11" text-anchor="middle">the digests differ — mtime carried either way</text>
+
+  <!-- terminal -->
+  <rect x="48" y="440" width="262" height="40" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="179" y="458" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">Leave it alone</text>
+  <text x="179" y="473" font-size="11" fill="#5F5E5A" text-anchor="middle">the copy already holds these bytes</text>
+
+  <!-- footer strip -->
+  <rect x="48" y="496" width="592" height="36" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="344" y="519" font-size="12" fill="#5F5E5A" text-anchor="middle">No timestamp decides anything — the source mtime is carried over only so it can be shown.</text>
+</svg>

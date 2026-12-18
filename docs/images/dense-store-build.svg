@@ -1,0 +1,110 @@
+<!--
+  Every step and constant drawn here was read out of the source, not restated from memory.
+
+  chunks handed over by the buildIndex that just ran (onChunks)
+                                                lib/pipeline/DenseIndex.ts  ensureDenseIndex
+  card chunk: one part per bullet (- or *), prose grouped by groupParagraphs
+                                                lib/pipeline/DenseIndex.ts  partTextsOfChunk, cardPartTexts
+  a chunk over MAX_CHUNK_CHARS (1 500) split with groupParagraphs
+                                                lib/content/extraction/Text.ts  MAX_CHUNK_CHARS, groupParagraphs
+  title line: first non-empty, non-marker line of text.txt
+                                                lib/pipeline/DenseIndex.ts  titleLineOf, titleLineReader
+  digest sha256(model \0 dims \0 title line \0 part), first 32 hex
+                                                lib/pipeline/DenseIndex.ts  digestOfPart
+  a digest the previous store holds is copied  lib/pipeline/DenseIndex.ts  reusableRowsFrom, recomposeDenseStore
+  passage prefix                                lib/content/Embedding.ts  documentAffixesOf
+  batches capped at 24 000 characters           lib/content/Embedding.ts  MAXIMUM_BATCH_CHARACTERS
+  a refused batch is halved, a refused single text shortened
+                                                lib/content/Embedding.ts  embedBatchWithRetry, embedOneTextShorterAndShorter
+  int8, factor 127 / max|x|, one scale per row  lib/knowledge/search/util/VectorUtil.ts  quantiseInt8
+  .vec and .scale written, manifest last, each atomically
+                                                lib/knowledge/search/DenseIndexFile.ts  writeDenseIndex
+                                                lib/platform/AtomicFile.ts  writeFileAtomically
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="830" viewBox="0 0 680 830" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <title>How a chunk becomes stored rows</title>
+  <desc>A chunk from the index is split into parts: a card per bullet, an uncapped long chunk by paragraph group, anything else as one part. Each part is prefixed with its document's title line and keyed on a digest of the model, the dimensions, the title line and the text. A digest the store already holds is copied; a new one is embedded in character-capped batches, quantised to int8 with one scale per row, and written with the manifest last.</desc>
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto">
+      <path d="M0,0 L8,4.5 L0,9 z" fill="#73726c"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="678" height="828" rx="16" fill="#FAF9F5" stroke="#ECE7DC" stroke-width="1.5"/>
+
+  <text x="40" y="46" font-size="18" font-weight="500" fill="#3d3d3a">How a chunk becomes stored rows</text>
+  <text x="40" y="68" font-size="13" fill="#73726c">keyed on what is embedded — so only new text costs a model call</text>
+
+  <!-- the chunk -->
+  <rect x="200" y="92" width="280" height="56" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="340" y="116" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">a chunk of the BM25 index</text>
+  <text x="340" y="134" font-size="12" fill="#5F5E5A" text-anchor="middle">handed over by the build that just ran</text>
+
+  <!-- split into parts -->
+  <path d="M340,148 L340,166 L130,166 L130,184" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M340,166 L340,184" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M340,166 L550,166 L550,184" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="40" y="184" width="180" height="56" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="130" y="208" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">a card</text>
+  <text x="130" y="226" font-size="12" fill="#185FA5" text-anchor="middle">a part per bullet</text>
+
+  <rect x="250" y="184" width="180" height="56" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="340" y="208" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">over 1 500 chars</text>
+  <text x="340" y="226" font-size="12" fill="#185FA5" text-anchor="middle">paragraph groups</text>
+
+  <rect x="460" y="184" width="180" height="56" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="550" y="208" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">anything else</text>
+  <text x="550" y="226" font-size="12" fill="#185FA5" text-anchor="middle">one part</text>
+
+  <path d="M130,240 L130,258 L340,258 L340,276" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M340,240 L340,276" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M550,240 L550,258 L340,258" fill="none" stroke="#bfbdb0" stroke-width="1.6"/>
+
+  <!-- title line + digest -->
+  <rect x="120" y="276" width="440" height="56" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="340" y="300" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">title line, then the part</text>
+  <text x="340" y="318" font-size="12" fill="#185FA5" text-anchor="middle">first line of text.txt that is not a === marker ===</text>
+
+  <path d="M340,332 L340,356" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="120" y="356" width="440" height="56" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="340" y="380" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">digest</text>
+  <text x="340" y="398" font-size="12" fill="#185FA5" text-anchor="middle">sha256 of model · dims · title line · part — 32 hex</text>
+
+  <!-- reuse or embed -->
+  <path d="M340,412 L340,432 L170,432 L170,452" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M340,432 L510,432 L510,452" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="255" y="425" font-size="11" fill="#73726c" text-anchor="middle">already stored</text>
+  <text x="425" y="425" font-size="11" fill="#73726c" text-anchor="middle">new</text>
+
+  <rect x="40" y="452" width="260" height="56" rx="8" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="170" y="476" font-size="14" font-weight="500" fill="#27500A" text-anchor="middle">copy the row</text>
+  <text x="170" y="494" font-size="12" fill="#3B6D11" text-anchor="middle">no model call</text>
+
+  <rect x="380" y="452" width="260" height="56" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="510" y="476" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">embed it</text>
+  <text x="510" y="494" font-size="12" fill="#854F0B" text-anchor="middle">passage prefix · identical text once</text>
+
+  <path d="M510,508 L510,532" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="380" y="532" width="260" height="56" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="510" y="556" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">≤ 24 000 chars a batch</text>
+  <text x="510" y="574" font-size="12" fill="#854F0B" text-anchor="middle">refused: halve, then shorten</text>
+
+  <path d="M510,588 L510,612" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="380" y="612" width="260" height="56" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="510" y="636" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">quantise to int8</text>
+  <text x="510" y="654" font-size="12" fill="#854F0B" text-anchor="middle">× 127 / max|x| · a scale per row</text>
+
+  <!-- write -->
+  <path d="M170,508 L170,712" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M510,668 L510,712" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="120" y="712" width="440" height="56" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="340" y="736" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">write dense.vec, dense.scale, then dense.json</text>
+  <text x="340" y="754" font-size="12" fill="#5F5E5A" text-anchor="middle">each to a temp file, then renamed · manifest last</text>
+
+  <text x="340" y="800" font-size="11" fill="#73726c" text-anchor="middle">a row nothing wants is simply not copied — that non-copy is the whole delete</text>
+</svg>

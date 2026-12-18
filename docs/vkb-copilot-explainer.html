@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vkb copilot — how the prompt packs work</title>
+<style>
+  :root {
+    --paper: #faf8f5;
+    --paper-raised: #ffffff;
+    --paper-sunken: #f2eee7;
+    --ink: #211e1a;
+    --ink-soft: #55504a;
+    --ink-faint: #857e75;
+    --rule: #e2dbd1;
+    --rule-strong: #cfc6b9;
+    --vkb: #9a5b1e;
+    --vkb-wash: #fdf3e7;
+    --cop: #1f6b6b;
+    --cop-wash: #e9f4f3;
+    --warn: #9a3412;
+    --warn-wash: #fdf0ea;
+    --good: #2f6b3a;
+    --code-bg: #23201c;
+    --code-ink: #eae3d8;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #16140f;
+      --paper-raised: #1e1b16;
+      --paper-sunken: #100e0a;
+      --ink: #ece6dc;
+      --ink-soft: #b3aa9d;
+      --ink-faint: #8a8175;
+      --rule: #322d25;
+      --rule-strong: #453e33;
+      --vkb: #e0a463;
+      --vkb-wash: #2a1f12;
+      --cop: #6fc0bd;
+      --cop-wash: #122523;
+      --warn: #e79a75;
+      --warn-wash: #2b1710;
+      --good: #86c095;
+      --code-bg: #0c0b08;
+      --code-ink: #ddd5c8;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+  .shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 3rem; max-width: 1180px; margin: 0 auto; padding: 0 1.75rem; }
+
+  /* ---------- nav ---------- */
+  nav {
+    position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+    padding: 2.6rem 0 3rem; font-size: 0.815rem;
+  }
+  nav .brand { font-family: var(--mono); font-size: 0.78rem; letter-spacing: .04em; color: var(--vkb); font-weight: 600; margin-bottom: 1.4rem; }
+  nav ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--rule); }
+  nav a {
+    display: block; padding: .34rem 0 .34rem .85rem; margin-left: -1px;
+    color: var(--ink-faint); text-decoration: none; border-left: 2px solid transparent; transition: color .15s, border-color .15s;
+  }
+  nav a:hover { color: var(--ink); }
+  nav a.active { color: var(--vkb); border-left-color: var(--vkb); font-weight: 550; }
+
+  /* ---------- type ---------- */
+  main { padding: 3.4rem 0 6rem; min-width: 0; }
+  h1 { font-family: var(--serif); font-size: clamp(2.1rem, 4.4vw, 3rem); line-height: 1.1; margin: 0 0 .6rem; letter-spacing: -.015em; font-weight: 600; }
+  h2 { font-family: var(--serif); font-size: 1.62rem; line-height: 1.2; margin: 0 0 .9rem; letter-spacing: -.01em; font-weight: 600; }
+  h3 { font-size: 1.02rem; margin: 1.9rem 0 .55rem; letter-spacing: -.005em; }
+  h4 { font-size: .93rem; margin: 0 0 .35rem; }
+  p { margin: 0 0 1rem; color: var(--ink-soft); }
+  p.lead { font-size: 1.14rem; line-height: 1.55; color: var(--ink); max-width: 34em; }
+  strong { color: var(--ink); font-weight: 600; }
+  a { color: var(--vkb); }
+  section { margin-bottom: 4.2rem; scroll-margin-top: 1.5rem; }
+  .sec-num { font-family: var(--mono); font-size: .72rem; letter-spacing: .12em; color: var(--ink-faint); text-transform: uppercase; display: block; margin-bottom: .45rem; }
+  .prose { max-width: 40em; }
+  code { font-family: var(--mono); font-size: .855em; background: var(--paper-sunken); padding: .1em .34em; border-radius: 3px; border: 1px solid var(--rule); }
+  sup a { text-decoration: none; font-family: var(--mono); font-size: .68rem; padding: 0 .1em; color: var(--vkb); }
+  sup a:hover { text-decoration: underline; }
+
+  /* ---------- header ---------- */
+  header.page { border-bottom: 1px solid var(--rule); padding-bottom: 2.2rem; margin-bottom: 3.2rem; }
+  .eyebrow { font-family: var(--mono); font-size: .74rem; letter-spacing: .13em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: .9rem; }
+  .kicker-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; }
+  .chip { font-family: var(--mono); font-size: .72rem; padding: .22rem .6rem; border-radius: 999px; border: 1px solid var(--rule-strong); color: var(--ink-soft); background: var(--paper-raised); }
+
+  /* ---------- blocks ---------- */
+  pre {
+    background: var(--code-bg); color: var(--code-ink); font-family: var(--mono); font-size: .795rem; line-height: 1.6;
+    padding: 1rem 1.1rem; border-radius: 8px; overflow-x: auto; margin: 0 0 1.1rem;
+  }
+  pre code { background: none; border: none; padding: 0; font-size: inherit; color: inherit; }
+  pre .c { color: #8c8577; }
+  pre .k { color: #e0a463; }
+  pre .s { color: #8fbf8f; }
+
+  .card { background: var(--paper-raised); border: 1px solid var(--rule); border-radius: 10px; padding: 1.15rem 1.25rem; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: .85rem; }
+
+  .who { border-radius: 10px; padding: 1.15rem 1.25rem; border: 1px solid var(--rule); }
+  .who.vkb { background: var(--vkb-wash); border-color: color-mix(in srgb, var(--vkb) 30%, transparent); }
+  .who.cop { background: var(--cop-wash); border-color: color-mix(in srgb, var(--cop) 30%, transparent); }
+  .who h4 { font-family: var(--mono); font-size: .76rem; letter-spacing: .07em; text-transform: uppercase; margin-bottom: .75rem; }
+  .who.vkb h4 { color: var(--vkb); }
+  .who.cop h4 { color: var(--cop); }
+  .who ul { margin: 0; padding-left: 1.05rem; font-size: .89rem; color: var(--ink-soft); }
+  .who li { margin-bottom: .4rem; }
+  .who li.can::marker { content: "✓  "; }
+  .who li.cant::marker { content: "✕  "; }
+  .who li.can { color: var(--ink); }
+
+  ul.plain { list-style: none; padding: 0; margin: 0; }
+  ul.plain li { padding-left: 1.15rem; position: relative; margin-bottom: .5rem; color: var(--ink-soft); font-size: .93rem; }
+  ul.plain li::before { content: ""; position: absolute; left: 0; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: var(--rule-strong); }
+
+  .note { border-left: 3px solid var(--vkb); background: var(--vkb-wash); padding: .8rem 1rem; border-radius: 0 7px 7px 0; font-size: .9rem; margin: 0 0 1.1rem; }
+  .note p:last-child { margin-bottom: 0; }
+  .note.warn { border-left-color: var(--warn); background: var(--warn-wash); }
+  .note-label { font-family: var(--mono); font-size: .7rem; letter-spacing: .09em; text-transform: uppercase; color: var(--vkb); display: block; margin-bottom: .25rem; }
+  .note.warn .note-label { color: var(--warn); }
+
+  /* ---------- pipeline ---------- */
+  .pipe { display: grid; gap: .55rem; counter-reset: pipe; }
+  .pipe-step { display: grid; grid-template-columns: 2rem minmax(0,1fr); gap: .9rem; align-items: start; background: var(--paper-raised); border: 1px solid var(--rule); border-radius: 9px; padding: .85rem 1rem; }
+  .pipe-step .n { font-family: var(--mono); font-size: .78rem; color: var(--vkb); background: var(--vkb-wash); border-radius: 6px; text-align: center; padding: .2rem 0; font-weight: 600; }
+  .pipe-step h4 { margin-bottom: .2rem; }
+  .pipe-step p { margin: 0; font-size: .875rem; }
+
+  /* ---------- file explorer ---------- */
+  .explorer { display: grid; grid-template-columns: minmax(200px, 250px) minmax(0, 1fr); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--paper-raised); }
+  .explorer-list { border-right: 1px solid var(--rule); background: var(--paper-sunken); padding: .5rem; }
+  .explorer-list .grouphead { font-family: var(--mono); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); padding: .5rem .55rem .3rem; }
+  .fbtn {
+    display: block; width: 100%; text-align: left; font-family: var(--mono); font-size: .755rem; line-height: 1.35;
+    padding: .42rem .55rem; border: 0; background: none; color: var(--ink-soft); border-radius: 5px; cursor: pointer;
+  }
+  .fbtn:hover { background: var(--paper-raised); color: var(--ink); }
+  .fbtn[aria-selected="true"] { background: var(--vkb); color: #fff; }
+  .fbtn .opt { display: block; font-family: var(--sans); font-size: .66rem; color: inherit; opacity: .72; }
+  .explorer-body { padding: 1.15rem 1.3rem; min-height: 22rem; }
+  .explorer-body h4 { font-family: var(--mono); font-size: .87rem; margin-bottom: .5rem; color: var(--vkb); }
+  .explorer-body p { font-size: .9rem; }
+  .excerpt { background: var(--paper-sunken); border: 1px dashed var(--rule-strong); border-radius: 7px; padding: .8rem .9rem; font-family: var(--mono); font-size: .755rem; line-height: 1.55; white-space: pre-wrap; color: var(--ink-soft); overflow-x: auto; }
+  .excerpt-label { font-family: var(--mono); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); margin: 1rem 0 .35rem; }
+
+  /* ---------- tabs ---------- */
+  .tabs { display: flex; gap: .3rem; border-bottom: 1px solid var(--rule); margin-bottom: 1.2rem; flex-wrap: wrap; }
+  .tab { font-family: var(--mono); font-size: .78rem; padding: .5rem .85rem; border: 0; background: none; color: var(--ink-faint); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] { color: var(--vkb); border-bottom-color: var(--vkb); }
+  .tabpanel[hidden] { display: none; }
+
+  /* ---------- rules ---------- */
+  details.rule { border: 1px solid var(--rule); border-radius: 8px; background: var(--paper-raised); margin-bottom: .45rem; }
+  details.rule > summary { cursor: pointer; padding: .7rem .95rem; display: grid; grid-template-columns: 1.6rem minmax(0,1fr); gap: .7rem; align-items: baseline; list-style: none; font-size: .93rem; color: var(--ink); }
+  details.rule > summary::-webkit-details-marker { display: none; }
+  details.rule > summary .rn { font-family: var(--mono); font-size: .76rem; color: var(--vkb); font-weight: 600; }
+  details.rule[open] > summary { border-bottom: 1px solid var(--rule); }
+  details.rule .body { padding: .85rem .95rem .95rem 3.25rem; font-size: .885rem; color: var(--ink-soft); }
+  details.rule .body p:last-child { margin-bottom: 0; }
+  details.rule .body .why { font-style: italic; color: var(--ink-faint); }
+
+  /* ---------- steps ---------- */
+  ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 0; }
+  ol.steps > li { counter-increment: s; position: relative; padding: 0 0 1.5rem 2.6rem; border-left: 1px solid var(--rule); margin-left: .8rem; }
+  ol.steps > li:last-child { border-left-color: transparent; padding-bottom: 0; }
+  ol.steps > li::before {
+    content: counter(s); position: absolute; left: -.8rem; top: -.1rem; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+    background: var(--vkb); color: #fff; font-family: var(--mono); font-size: .74rem; display: grid; place-items: center; font-weight: 600;
+  }
+  ol.steps h4 { margin-bottom: .3rem; }
+  ol.steps p { font-size: .9rem; margin-bottom: .55rem; }
+
+  /* ---------- boundary ---------- */
+  .boundary { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 1rem; }
+  .boundary .col { border-radius: 10px; padding: 1.1rem 1.2rem; border: 1px solid var(--rule); background: var(--paper-raised); }
+  .boundary .col.out { border-color: color-mix(in srgb, var(--good) 32%, transparent); }
+  .boundary .col.stay { border-color: color-mix(in srgb, var(--warn) 32%, transparent); }
+  .boundary h4 { font-family: var(--mono); font-size: .76rem; letter-spacing: .07em; text-transform: uppercase; margin-bottom: .7rem; }
+  .boundary .out h4 { color: var(--good); }
+  .boundary .stay h4 { color: var(--warn); }
+  .boundary ul { margin: 0; padding-left: 1.05rem; font-size: .875rem; color: var(--ink-soft); }
+  .boundary li { margin-bottom: .38rem; }
+
+  /* ---------- table ---------- */
+  .tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: .855rem; background: var(--paper-raised); }
+  th, td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); background: var(--paper-sunken); position: sticky; top: 0; }
+  tr:last-child td { border-bottom: 0; }
+  td.opt { font-family: var(--mono); font-size: .79rem; color: var(--vkb); white-space: nowrap; }
+  td.def { font-family: var(--mono); font-size: .78rem; color: var(--ink-faint); white-space: nowrap; }
+  .filterbar { display: flex; gap: .6rem; align-items: center; margin-bottom: .75rem; }
+  .filterbar input {
+    flex: 1; max-width: 22rem; font-family: var(--sans); font-size: .87rem; padding: .45rem .7rem;
+    border: 1px solid var(--rule-strong); border-radius: 7px; background: var(--paper-raised); color: var(--ink);
+  }
+  .filterbar input:focus { outline: 2px solid color-mix(in srgb, var(--vkb) 45%, transparent); outline-offset: 1px; }
+  .filterbar .count { font-family: var(--mono); font-size: .74rem; color: var(--ink-faint); }
+
+  /* ---------- gotchas ---------- */
+  .gotcha { border: 1px solid var(--rule); border-left: 3px solid var(--warn); border-radius: 0 8px 8px 0; padding: .8rem 1rem; background: var(--paper-raised); }
+  .gotcha h4 { font-size: .89rem; margin-bottom: .25rem; }
+  .gotcha p { font-size: .855rem; margin: 0; }
+
+  /* ---------- sources ---------- */
+  ol.sources { font-size: .855rem; padding-left: 1.4rem; color: var(--ink-soft); }
+  ol.sources li { margin-bottom: .4rem; scroll-margin-top: 4rem; }
+  ol.sources code { font-size: .82em; }
+  ol.sources li:target { background: var(--vkb-wash); border-radius: 4px; }
+
+  figure { margin: 0 0 1.3rem; }
+  figcaption { font-size: .8rem; color: var(--ink-faint); margin-top: .5rem; }
+  svg .box { fill: var(--paper-raised); stroke: var(--rule-strong); }
+  svg .box-vkb { fill: var(--vkb-wash); stroke: color-mix(in srgb, var(--vkb) 45%, transparent); }
+  svg .box-cop { fill: var(--cop-wash); stroke: color-mix(in srgb, var(--cop) 45%, transparent); }
+  svg text { font-family: var(--sans); fill: var(--ink); }
+  svg text.sm { font-size: 10px; fill: var(--ink-soft); }
+  svg text.lbl { font-size: 9.5px; fill: var(--ink-faint); font-family: var(--mono); }
+  svg .flow { stroke: var(--rule-strong); fill: none; }
+  svg .flow-strong { stroke: var(--vkb); fill: none; stroke-width: 1.8; }
+
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: 1fr; gap: 0; padding: 0 1.15rem; }
+    nav { position: static; height: auto; padding: 1.6rem 0 .5rem; }
+    nav ol { display: flex; flex-wrap: wrap; gap: .1rem .35rem; border-left: 0; }
+    nav a { padding: .25rem .5rem; border-left: 0; border-bottom: 2px solid transparent; }
+    nav a.active { border-left: 0; border-bottom-color: var(--vkb); }
+    .explorer { grid-template-columns: 1fr; }
+    .explorer-list { border-right: 0; border-bottom: 1px solid var(--rule); }
+    main { padding-top: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+<nav>
+  <div class="brand">vkb copilot</div>
+  <ol id="toc">
+    <li><a href="#problem">The problem</a></li>
+    <li><a href="#commands">Two commands</a></li>
+    <li><a href="#anchor">The anchor universe</a></li>
+    <li><a href="#build">How a pack is built</a></li>
+    <li><a href="#anatomy">Anatomy of a pack</a></li>
+    <li><a href="#run">Running it, step by step</a></li>
+    <li><a href="#rules">The eight working rules</a></li>
+    <li><a href="#verify">The verification pass</a></li>
+    <li><a href="#boundary">What leaves the corpus</a></li>
+    <li><a href="#return">The return path</a></li>
+    <li><a href="#reference">CLI reference</a></li>
+    <li><a href="#gotchas">Gotchas</a></li>
+    <li><a href="#sources">Sources</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<header class="page">
+  <div class="eyebrow">vkb · feature explainer</div>
+  <h1><code style="font-size:.9em;background:none;border:none;padding:0">vkb copilot</code><br>Prompt packs for a second reader</h1>
+  <p class="lead">Microsoft 365 Copilot can read the real documents your corpus syncs from — charts, colour coding and layout included — but it cannot list a folder and will invent a slide number rather than admit it found nothing. <code>vkb copilot</code> hands it the part it is missing: which documents to read, what is really in them, and the discipline to apply.<sup><a href="#s1">[1]</a></sup></p>
+  <div class="kicker-row">
+    <span class="chip">2 subcommands</span>
+    <span class="chip">7 templates</span>
+    <span class="chip">deterministic facts only</span>
+    <span class="chip">no ingest path back</span>
+  </div>
+</header>
+
+<!-- ============ 1. PROBLEM ============ -->
+<section id="problem">
+  <span class="sec-num">01 — The problem</span>
+  <h2>Two readers of the same corpus, with opposite blind spots</h2>
+  <div class="prose">
+    <p>The source folder usually syncs from a SharePoint site — the same site a Microsoft 365 Copilot licence can already search. That makes Copilot a second reader of the <em>same</em> documents, and the two readers fail in different places.<sup><a href="#s1">[1]</a></sup></p>
+  </div>
+
+  <div class="grid2" style="margin: 1.4rem 0 1.2rem;">
+    <div class="who vkb">
+      <h4>vkb</h4>
+      <ul>
+        <li class="can">Has a BM25 index over the whole corpus</li>
+        <li class="can">Knows every document's version, date and type from the manifest</li>
+        <li class="can">Knows each extraction's real anchor range</li>
+        <li class="cant">Only sees <em>extracted text</em> — which arrives in arbitrary order</li>
+        <li class="cant">Loses charts, diagrams, colour coding, icons and marked scales entirely</li>
+      </ul>
+    </div>
+    <div class="who cop">
+      <h4>Microsoft 365 Copilot</h4>
+      <ul>
+        <li class="can">Reads the real files, so it sees the figures and the layout</li>
+        <li class="cant">Cannot list a folder or enumerate what is in one</li>
+        <li class="cant">Cannot look a filename up</li>
+        <li class="cant">Invents a citation when it has nothing to anchor one to</li>
+        <li class="cant">Accepts at most <strong>10 file references</strong> per prompt<sup><a href="#s2">[2]</a></sup></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="prose">
+    <p>So the selection of sources, and the discipline to apply to them, have to <em>arrive with the prompt</em>. That is the whole feature: vkb is well placed to supply exactly that, and none of it is an interpretation — it is index output, manifest facts and extraction facts.<sup><a href="#s2">[2]</a></sup></p>
+  </div>
+
+  <figure style="margin-top:1.8rem">
+    <svg viewBox="0 0 720 336" role="img" aria-label="Round trip: SharePoint site syncs into vkb, vkb builds a prompt pack, you paste it into Copilot which reads the same site, the deliverable is saved back to the site and re-enters the corpus on the next sync." style="width:100%;height:auto">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="var(--rule-strong)"/>
+        </marker>
+        <marker id="arS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="var(--vkb)"/>
+        </marker>
+      </defs>
+
+      <!-- vkb column -->
+      <rect class="box-vkb" x="8" y="8" width="290" height="220" rx="10"/>
+      <text class="lbl" x="22" y="28">vkb working directory</text>
+
+      <rect class="box" x="26" y="42" width="254" height="42" rx="7"/>
+      <text x="40" y="60" font-size="11.5" font-weight="600">01 - Sources/ + _extracted/</text>
+      <text class="sm" x="40" y="75">mirror · extractions · BM25 index · manifest</text>
+
+      <path class="flow" d="M153,84 L153,110" marker-end="url(#ar)"/>
+
+      <rect class="box" x="26" y="112" width="254" height="46" rx="7"/>
+      <text x="40" y="130" font-size="11.5" font-weight="600">vkb copilot brief / map</text>
+      <text class="sm" x="40" y="145">picks documents · states real anchor ranges</text>
+
+      <path class="flow" d="M153,158 L153,182" marker-end="url(#ar)"/>
+
+      <rect class="box" x="26" y="184" width="254" height="34" rx="7"/>
+      <text x="40" y="205" font-size="11.5" font-weight="600">03 - Output/copilot/&lt;task&gt;/</text>
+
+      <!-- site -->
+      <rect class="box" x="330" y="30" width="170" height="46" rx="7"/>
+      <text x="344" y="49" font-size="11.5" font-weight="600">SharePoint source</text>
+      <text class="sm" x="344" y="64">the documents themselves</text>
+
+      <path class="flow" d="M330,53 C300,53 300,53 282,58" marker-end="url(#ar)"/>
+      <text class="lbl" x="292" y="30">vkb sync</text>
+      <text class="lbl" x="292" y="42">read-only</text>
+
+      <!-- copilot -->
+      <rect class="box-cop" x="530" y="112" width="180" height="60" rx="7"/>
+      <text x="544" y="132" font-size="11.5" font-weight="600">Microsoft 365 Copilot</text>
+      <text class="sm" x="544" y="147">reads the real files,</text>
+      <text class="sm" x="544" y="160">charts included</text>
+
+      <path class="flow" d="M415,76 L560,110" stroke-dasharray="3 3"/>
+      <text class="lbl" x="440" y="98">can search the same site</text>
+
+      <path class="flow-strong" d="M280,201 C420,201 470,180 545,174" marker-end="url(#arS)"/>
+      <text class="lbl" x="330" y="222">you paste each prompt and attach</text>
+      <text class="lbl" x="330" y="234">the documents it names</text>
+
+      <!-- deliverable -->
+      <rect class="box" x="530" y="216" width="180" height="48" rx="7"/>
+      <text x="544" y="235" font-size="11.5" font-weight="600">Synthesis .docx</text>
+      <text class="sm" x="544" y="250">provenance block · Sources</text>
+
+      <path class="flow-strong" d="M620,172 L620,214" marker-end="url(#arS)"/>
+
+      <path class="flow" d="M530,240 C440,240 430,90 415,80" marker-end="url(#ar)"/>
+      <text class="lbl" x="430" y="262">you save it into the source folder</text>
+
+      <!-- card -->
+      <rect class="box" x="26" y="276" width="254" height="48" rx="7"/>
+      <text x="40" y="295" font-size="11.5" font-weight="600">Extracted, indexed, its own card</text>
+      <text class="sm" x="40" y="310">processed like any other document</text>
+      <path class="flow" d="M340,76 C200,90 160,220 153,272" stroke-dasharray="3 3" marker-end="url(#ar)"/>
+      <text class="lbl" x="160" y="250">next vkb sync takes it in</text>
+    </svg>
+    <figcaption>The round trip. Guidance goes out; nothing about the knowledge base is fed back in, and the deliverable returns the ordinary way.<sup><a href="#s1">[1]</a></sup></figcaption>
+  </figure>
+</section>
+
+<!-- ============ 2. COMMANDS ============ -->
+<section id="commands">
+  <span class="sec-num">02 — Two commands</span>
+  <h2>A pack for a known task, a map for an open question</h2>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="brief">vkb copilot brief</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="map">vkb copilot map</button>
+  </div>
+
+  <div class="tabpanel" data-panel="brief">
+    <div class="prose">
+      <p><strong>Use this whenever the task is known.</strong> vkb selects the documents itself — so the assistant never has to — and writes a self-contained prompt pack for that one synthesis task.<sup><a href="#s2">[2]</a></sup></p>
+    </div>
+<pre><code><span class="c"># by search — BM25 over the corpus index, top 12 hits by default</span>
+vkb copilot brief <span class="s">"summarise the migration budget"</span> <span class="k">--search</span> <span class="s">"budget migration"</span>
+
+<span class="c"># by category — the whole folder, no search terms needed</span>
+vkb copilot brief <span class="s">"what changed in Q3"</span> <span class="k">--category</span> Migration
+
+<span class="c"># by name — semicolon-separated, never dropped by the --top cap</span>
+vkb copilot brief <span class="s">"compare the two vendor decks"</span> <span class="k">--docs</span> <span class="s">"Migration/Deck.pptx;Migration/Chart deck.pptx"</span></code></pre>
+    <div class="note">
+      <span class="note-label">What it prints</span>
+      <p>The pack path, every document it selected, a pointer to the pack's own <code>README.md</code>, and one line stating that only deterministic facts left and card content never leaves the working directory — every run, so nobody has to wonder whether a pack carries a card's reading.<sup><a href="#s3">[3]</a></sup></p>
+    </div>
+  </div>
+
+  <div class="tabpanel" data-panel="map" hidden>
+    <div class="prose">
+      <p><strong>Use this before the question exists.</strong> The map is the one thing Copilot cannot get for itself — it can search the site, but it cannot list a folder or enumerate what is in one. Prefer <code>brief</code> whenever the task is known: it picks the documents rather than leaving that to the assistant.<sup><a href="#s4">[4]</a></sup></p>
+    </div>
+<pre><code>vkb copilot map
+vkb copilot map <span class="k">--category</span> Migration</code></pre>
+    <div class="prose">
+      <p>It writes two files into <code>&lt;output_dir&gt;/copilot/</code>: <code>Corpus map.md</code> (an H1, a count/date/language line, a "How to use this map" block, a paragraph on citing, then one <code>##</code> section per category with a line per document) and <code>sources.json</code>, the same catalog for any other tool.<sup><a href="#s4">[4]</a></sup></p>
+      <p>A <code>--category</code> map is treated as a different document from a whole-corpus one: its description and usage notes are rewritten, and the note claiming the folder tree is complete is dropped. Otherwise an assistant would confidently answer "the corpus has nothing on X" about documents that exist.<sup><a href="#s4">[4]</a></sup></p>
+    </div>
+    <div class="note warn">
+      <span class="note-label">Not symmetrical with brief</span>
+      <p>The map <strong>overwrites</strong> <code>Corpus map.md</code> and <code>sources.json</code> on every run. Packs never overwrite. Both live in the same <code>copilot/</code> directory.<sup><a href="#s4">[4]</a></sup></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. ANCHOR ============ -->
+<section id="anchor">
+  <span class="sec-num">03 — The core idea</span>
+  <h2>The anchor universe</h2>
+  <div class="prose">
+    <p>This is the reason the packs work at all. An assistant that cannot be shown the corpus invents slide numbers, and an invented anchor is <em>worse</em> than none: it looks exactly like a checkable citation.<sup><a href="#s5">[5]</a></sup></p>
+    <p>Stating <em>"this deck has 4 slides"</em> inside the prompt turns that failure into one both sides can catch — the assistant has a range to stay inside, and a later reader has a range to check the answer against. An invented <code>slide 31</code> now contradicts the prompt that produced it.<sup><a href="#s1">[1]</a></sup></p>
+    <p>The range is read from the extraction's <em>own markers</em>, not from the chunks that survived extraction — so a deck ending in image-only slides still reports its real length, and a map that understates the range never makes a true citation look invented.<sup><a href="#s5">[5]</a></sup></p>
+  </div>
+
+  <h3>Four shapes of citing instruction</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4 style="font-family:var(--mono);font-size:.76rem;color:var(--vkb)">NUMBERED UNIT</h4>
+      <div class="excerpt">4 slides — cite "slide N" with N between 1 and 4, never above it</div>
+    </div>
+    <div class="card">
+      <h4 style="font-family:var(--mono);font-size:.76rem;color:var(--vkb)">WORKSHEETS</h4>
+      <div class="excerpt">worksheets: Orders, Costs — cite "sheet &lt;name&gt;" using one of those names exactly</div>
+    </div>
+    <div class="card">
+      <h4 style="font-family:var(--mono);font-size:.76rem;color:var(--vkb)">EXTRACTION WITHOUT MARKERS</h4>
+      <div class="excerpt">this document's local extraction carries no slide or page markers — cite whatever numbering the document itself shows (page, section heading), and say which you used</div>
+    </div>
+    <div class="card">
+      <h4 style="font-family:var(--mono);font-size:.76rem;color:var(--vkb)">NO EXTRACTION AT ALL</h4>
+      <div class="excerpt">no anchor range is known locally for this document — cite whatever numbering the document itself carries, and say so if it has none</div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:1.1rem">
+    <span class="note-label">Why the third one is worded like that</span>
+    <p>It is scoped to what vkb can see, not asserted about the document. A Word file or an e-mail simply extracts without page markers, while the document a reader opens may well show page numbers — claiming otherwise would suppress a citation that is perfectly good.<sup><a href="#s5">[5]</a></sup></p>
+  </div>
+</section>
+
+<!-- ============ 4. BUILD ============ -->
+<section id="build">
+  <span class="sec-num">04 — Mechanics</span>
+  <h2>How a pack gets built</h2>
+  <div class="pipe">
+    <div class="pipe-step">
+      <span class="n">1</span>
+      <div>
+        <h4>Select the documents</h4>
+        <p>Paths given with <code>--docs</code> resolve first and are <strong>never</strong> dropped by the <code>--top</code> cap — naming one is a deliberate act, while a search hit is a suggestion. BM25 hits follow in score order, deduplicated against the named ones. <code>--category</code> alone means the whole category; combined with <code>--search</code> it filters the search. A category that matches nothing throws an error naming the real ones.<sup><a href="#s2">[2]</a></sup></p>
+      </div>
+    </div>
+    <div class="pipe-step">
+      <span class="n">2</span>
+      <div>
+        <h4>Build the source catalog once, then filter</h4>
+        <p>The catalog is assembled for the whole corpus and then narrowed, rather than built per document — so a pack and <code>vkb copilot map</code> are gated by exactly the same code. The export boundary must not have two implementations that can drift apart.<sup><a href="#s2">[2]</a></sup></p>
+      </div>
+    </div>
+    <div class="pipe-step">
+      <span class="n">3</span>
+      <div>
+        <h4>Collect deterministic facts and the anchor universe</h4>
+        <p>Per document: path, filename, folder, type, modified date, version, tags, confidentiality markers — and the citing instruction derived from the extraction. A selected document the catalog does not hold is reported as unresolved rather than quietly disappearing.<sup><a href="#s5">[5]</a></sup></p>
+      </div>
+    </div>
+    <div class="pipe-step">
+      <span class="n">4</span>
+      <div>
+        <h4>Batch into prompts</h4>
+        <p><code>--per-prompt</code> documents each, default <strong>7</strong>. Copilot accepts 10 file references per prompt; 7 leaves room for the rules file and the draft.<sup><a href="#s2">[2]</a></sup></p>
+      </div>
+    </div>
+    <div class="pipe-step">
+      <span class="n">5</span>
+      <div>
+        <h4>Render the templates</h4>
+        <p>Seven templates, resolved corpus-first: <code>.vkb/templates/&lt;name&gt;</code> if the corpus has its own copy, otherwise the tool's shipped one. An unknown <code>{{VAR}}</code> is deliberately left standing — a visible placeholder in a prompt file is something the reader notices before pasting it; a silently empty one is not.<sup><a href="#s6">[6]</a></sup></p>
+      </div>
+    </div>
+    <div class="pipe-step">
+      <span class="n">6</span>
+      <div>
+        <h4>Write the pack, never over an existing one</h4>
+        <p>Into <code>&lt;output_dir&gt;/copilot/&lt;slug&gt;/</code>, where the slug comes from <code>--name</code> or the task text. If that directory exists, the command tries <code>&lt;slug&gt; (2)</code>, <code>(3)</code> … up to 99 and then refuses. An existing pack may already have been run, and its <code>pack.json</code> is the record of which document versions its answers rest on.<sup><a href="#s2">[2]</a></sup></p>
+      </div>
+    </div>
+    <div class="pipe-step">
+      <span class="n">7</span>
+      <div>
+        <h4>Stamp <code>pack.json</code></h4>
+        <p>The task, corpus, generation timestamp, content language, the batch size and prompt count — plus the path, version, modified date, confidential flag and anchors of every document as they stood at build time. Without it there is no way to tell later whether an answer predates a change to its sources.<sup><a href="#s2">[2]</a></sup></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. ANATOMY ============ -->
+<section id="anatomy">
+  <span class="sec-num">05 — Anatomy</span>
+  <h2>What is in a pack</h2>
+  <div class="prose">
+    <p>File names are position-numbered in the order the pack is meant to be run, so they shift with the prompt count. Pick a shape below, then a file.</p>
+  </div>
+
+  <div class="tabs" role="tablist" style="margin-bottom:.9rem">
+    <button class="tab shape" role="tab" aria-selected="true" data-shape="single">1 prompt (≤ 7 documents)</button>
+    <button class="tab shape" role="tab" aria-selected="false" data-shape="multi">3 prompts</button>
+  </div>
+
+  <div class="explorer">
+    <div class="explorer-list" id="fileList"></div>
+    <div class="explorer-body" id="fileBody"></div>
+  </div>
+  <p style="font-size:.8rem;color:var(--ink-faint);margin-top:.6rem">Excerpts are verbatim from packs generated by this build of <code>vkb</code> against a fixture corpus.</p>
+</section>
+
+<!-- ============ 6. RUN ============ -->
+<section id="run">
+  <span class="sec-num">06 — Step by step</span>
+  <h2>Running a pack, end to end</h2>
+
+  <ol class="steps">
+    <li>
+      <h4>Make sure the corpus is current</h4>
+      <p><code>vkb sync</code> first — the manifest is what supplies every document's version and date. You do <strong>not</strong> need <code>vkb index</code>: <code>--search</code> builds the index on demand if there isn't one.<sup><a href="#s2">[2]</a></sup></p>
+    </li>
+    <li>
+      <h4>Build the pack and check the selection</h4>
+      <p>The command prints every document it chose. Read that list before handing the pack over — the pack is only as good as the documents in it.<sup><a href="#s7">[7]</a></sup></p>
+<pre><code>$ vkb copilot brief <span class="s">"summarise the migration budget"</span> <span class="k">--search</span> <span class="s">"budget"</span>
+
+Prompt pack generated: 03 - Output/copilot/summarise-the-migration-budget
+  2 document(s) across 1 prompt(s):
+    Migration/Deck.pptx
+    Finance/Budget note.docx
+  Start with README.md — it names the order to run the prompts in.
+  Descriptions: excluded — deterministic facts only.</code></pre>
+    </li>
+    <li>
+      <h4>Open the pack's <code>README.md</code></h4>
+      <p>It names the exact order to run the files in, generated for this pack's shape — including which documents each prompt needs attached and how many sets of findings the consolidation step expects.<sup><a href="#s8">[8]</a></sup></p>
+    </li>
+    <li>
+      <h4>Run each numbered prompt in a Copilot chat</h4>
+      <p>Paste the file's content below the <code>---</code> line and attach the documents it names (paperclip, or type <code>/</code> and the file name). Each numbered prompt is self-contained — the rules, its documents and the task are all repeated inside it. That is deliberate: a chat that has to remember "the rules I gave you earlier" drifts, and a prompt run next month has no earlier turn to refer to.<sup><a href="#s8">[8]</a></sup></p>
+      <p>With more than one prompt, keep each answer. They are <em>findings</em>, not a finished document.<sup><a href="#s9">[9]</a></sup></p>
+    </li>
+    <li>
+      <h4>Consolidate — only if there was more than one prompt</h4>
+      <p>Paste the consolidation prompt, then paste the sets of findings underneath it, and attach <code>00 - Working rules.md</code>: unlike the numbered prompts, this one does not repeat the rules. The merge rules forbid averaging two disagreeing numbers, forbid quietly picking one, and forbid adding any fact present in none of the findings. The same fact found in three documents is one fact with three sources, not three pieces of evidence.<sup><a href="#s9">[9]</a></sup></p>
+    </li>
+    <li>
+      <h4>Verify in a <em>new</em> chat</h4>
+      <p>Attach the draft, <code>00 - Working rules.md</code> and the source documents. A fresh chat matters: asked in the same conversation that wrote the draft, the model defends it.<sup><a href="#s10">[10]</a></sup></p>
+      <p>If the draft plus the rules file plus every source would exceed 10 attachments, the pack's README instead tells you to run verification once per prompt batch, applying what each pass finds.<sup><a href="#s2">[2]</a></sup></p>
+    </li>
+    <li>
+      <h4>Save the result back into the source folder</h4>
+      <p>As <strong>.docx</strong> (or PDF), keeping the provenance block. The next <code>vkb sync</code> picks it up as an ordinary new document.<sup><a href="#s8">[8]</a></sup></p>
+    </li>
+  </ol>
+</section>
+
+<!-- ============ 7. RULES ============ -->
+<section id="rules">
+  <span class="sec-num">07 — The contract</span>
+  <h2>The eight working rules</h2>
+  <div class="prose">
+    <p>Inlined into every numbered prompt, and shipped separately as <code>00 - Working rules.md</code> so you can attach them once in a long chat. The template says it plainly: <em>each one is here because it has gone wrong in practice.</em><sup><a href="#s11">[11]</a></sup></p>
+  </div>
+  <div id="rulesList"></div>
+</section>
+
+<!-- ============ 8. VERIFY ============ -->
+<section id="verify">
+  <span class="sec-num">08 — Verification</span>
+  <h2>Ask it to refute, not to confirm</h2>
+  <div class="prose">
+    <p>Every pack ends with an adversarial verification prompt. It checks the deliverable, where claims are quoted, and it carries the rule vkb's own readers follow when they take a claim from a document, translated for an external assistant: a reviewer asked <em>"is this right?"</em> says yes, so the prompt asks it to find what is wrong instead.<sup><a href="#s1">[1]</a></sup></p>
+    <blockquote style="margin:0 0 1.2rem;padding:.9rem 1.1rem;border-left:3px solid var(--cop);background:var(--cop-wash);border-radius:0 7px 7px 0;font-family:var(--serif);font-size:1.02rem;color:var(--ink)">
+      "Your job is <strong>not</strong> to improve it, polish it, or confirm it. Your job is to find what is wrong with it. … For each claim, ask: <em>what would have to be true for this to be false, and can I see it?</em>"<sup><a href="#s10">[10]</a></sup>
+    </blockquote>
+  </div>
+
+  <h3>Six checks, in order</h3>
+  <div class="grid3">
+    <div class="card"><h4>1 · Does the citation resolve?</h4><p style="font-size:.85rem;margin:0">Open the document. Is that slide/page/sheet really there, and does it really say this? Invented or drifted anchors are the most common defect and the easiest to miss, because they look exactly like correct ones.</p></div>
+    <div class="card"><h4>2 · Is the pairing real?</h4><p style="font-size:.85rem;margin:0">Every "value X belongs to item Y" claim, checked against the layout of the actual page rather than the order things happen to be listed in. Two lists zipped in reading order is the classic silent error.</p></div>
+    <div class="card"><h4>3 · What do the figures show?</h4><p style="font-size:.85rem;margin:0">Re-read every chart, diagram and colour-coded element. Does the figure support the claim, contradict it, or merely fail to rule it out?</p></div>
+    <div class="card"><h4>4 · What has been dropped?</h4><p style="font-size:.85rem;margin:0">Material in the cited documents that bears on the task and is missing from the draft — especially anything that cuts against what the draft concludes.</p></div>
+    <div class="card"><h4>5 · Are the negatives earned?</h4><p style="font-size:.85rem;margin:0">"Nowhere", "no document mentions", "none of the sources" is only sayable about the documents actually checked. Every overreach gets flagged.</p></div>
+    <div class="card"><h4>6 · Is anything unsourced?</h4><p style="font-size:.85rem;margin:0">Every claim carrying no citation at all, listed.</p></div>
+  </div>
+
+  <div class="note" style="margin-top:1.1rem">
+    <span class="note-label">Output shape</span>
+    <p>Findings most serious first — the claim quoted as written, what is wrong, the evidence, the correction. Never a rewrite without the original quoted: correcting something the source never said is a worse error than the one being fixed. It ends on a one-line verdict — safe as it stands, safe after the listed corrections, or rewrite from the sources. And it says nothing about claims it found nothing wrong with: <em>a list of confirmations is noise.</em><sup><a href="#s10">[10]</a></sup></p>
+  </div>
+</section>
+
+<!-- ============ 9. BOUNDARY ============ -->
+<section id="boundary">
+  <span class="sec-num">09 — The boundary</span>
+  <h2>What leaves the working directory</h2>
+  <div class="prose">
+    <p>Only deterministic output. Every field in a pack is a fact from the manifest, the extraction or the filename — never vkb's own reading of a document.<sup><a href="#s1">[1]</a></sup></p>
+  </div>
+
+  <div class="boundary">
+    <div class="col out">
+      <h4>Leaves</h4>
+      <ul>
+        <li>Paths and folder structure</li>
+        <li>File names and document types — a document's title in a pack is its filename, never its card's</li>
+        <li>Modified dates and manifest versions</li>
+        <li>Search tags — including abbreviations found in the document's <em>own</em> text</li>
+        <li>Confidentiality markers carried by the filename</li>
+        <li>Anchor ranges: slide/page counts and worksheet names</li>
+        <li>The card's <strong>Status</strong> as a tag, from a fixed vocabulary — <code>current</code>, <code>archived</code>, <code>duplicate</code>. A status vkb cannot classify normalises to <code>unknown</code> and is simply not exported, so no free-text status ever leaves.<sup><a href="#s12">[12]</a></sup></li>
+      </ul>
+    </div>
+    <div class="col stay">
+      <h4>Stays behind</h4>
+      <ul>
+        <li>Everything a summary card <strong>says</strong> — its purpose, key points, image descriptions and title. No flag releases it: <code>--include-prose</code>, which once did, was removed and now exits 1.<sup><a href="#s12">[12]</a></sup></li>
+        <li>The glossary, in any form.<sup><a href="#s1">[1]</a></sup></li>
+        <li>The private source path, which is never written into a pack.<sup><a href="#s13">[13]</a></sup></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note" style="margin-top:1.2rem">
+    <span class="note-label">Enforced by a test, not by review</span>
+    <p>A fixture corpus's card prose carries a sentinel token, and the test asserts that token appears in no byte of a generated pack — with a guard that first proves the sentinel really was planted, so the assertion can never pass against a card that never carried one.<sup><a href="#s13">[13]</a></sup></p>
+  </div>
+
+  <div class="note warn">
+    <span class="note-label">Why no card prose leaves at all</span>
+    <p>A card is a search signal: inside vkb it ranks its document in a search and is never shown to an agent, because a card's prose — one reader's paraphrase, fluent whether or not it is right — can mislead one. An external assistant is an agent too, with less recourse: it cannot open the extraction to check. Exporting card prose would also be synthesis-from-synthesis, and nothing verifies a card any more. So the pack sends the assistant to the documents themselves.<sup><a href="#s12">[12]</a></sup></p>
+  </div>
+</section>
+
+<!-- ============ 10. RETURN ============ -->
+<section id="return">
+  <span class="sec-num">10 — The return path</span>
+  <h2>A synthesis is just another document</h2>
+  <div class="prose">
+    <p>There is no ingest path and no new card state. The deliverable is saved as <strong>.docx</strong> into the SharePoint source folder, and the next <code>vkb sync</code> takes it in as an ordinary new document — extracted, indexed, given a scaffolded card to write, like anything else.<sup><a href="#s1">[1]</a></sup></p>
+    <p>Which is exactly why the prompts require a <strong>provenance block</strong> at the top of the deliverable. Once it is sitting in <code>01 - Sources/</code> next to the documents it was built from, that block is the only thing distinguishing it from one — and quoting a synthesis as if it were a source is the compounding error the rule that no agent quotes a card exists to prevent.<sup><a href="#s1">[1]</a></sup></p>
+  </div>
+
+  <div class="excerpt-label">The block the final-output template requires</div>
+  <div class="excerpt">&gt; **Derived document — not a primary source.**
+&gt; Task: &lt;the task&gt;
+&gt; Written with Microsoft 365 Copilot on TODAY'S DATE (replace this with the actual
+&gt; date, as YYYY-MM-DD), from the documents listed under Sources.
+&gt; Every claim here is a reading of those documents and has not been
+&gt; independently verified.</div>
+
+  <div class="prose" style="margin-top:1.2rem">
+    <p>Below it: the body in the corpus's content language, a <strong>Sources</strong> section naming every document actually used with the anchors cited in it, and a <strong>Not found / uncertain</strong> section — everything the task asked for that could not be located, every <code>[uncertain]</code> claim with what would settle it, and any document that could not be opened. If that section is empty, the template requires saying so explicitly rather than dropping the heading.<sup><a href="#s14">[14]</a></sup></p>
+  </div>
+
+  <div class="note warn">
+    <span class="note-label">Save it as .md and it is lost</span>
+    <p>It will still sync, but vkb has no extractor for Markdown — so it would sit in the corpus permanently unreadable to search and to every later question.<sup><a href="#s8">[8]</a></sup></p>
+  </div>
+</section>
+
+<!-- ============ 11. REFERENCE ============ -->
+<section id="reference">
+  <span class="sec-num">11 — Reference</span>
+  <h2>Options</h2>
+  <div class="filterbar">
+    <input type="search" id="optFilter" placeholder="Filter options…" aria-label="Filter options">
+    <span class="count" id="optCount"></span>
+  </div>
+  <div class="tablewrap">
+    <table id="optTable">
+      <thead><tr><th>Option</th><th>Applies to</th><th>Default</th><th>What it does</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 12. GOTCHAS ============ -->
+<section id="gotchas">
+  <span class="sec-num">12 — Gotchas</span>
+  <h2>Things that surprise people</h2>
+  <div class="grid2">
+    <div class="gotcha">
+      <h4><code>--json</code> suppresses every warning</h4>
+      <p>The JSON branch returns early, so the prose-boundary line, the confidentiality warning, the unresolved-<code>--docs</code> notice and the <code>--per-prompt</code> over-limit warning are all skipped. The underlying facts are in the JSON; the warnings are not.<sup><a href="#s3">[3]</a></sup></p>
+    </div>
+    <div class="gotcha">
+      <h4><code>--include-prose</code> is refused, not ignored</h4>
+      <p>It used to release the cards' prose into the export. It was removed, and passing it now exits 1 on both <code>brief</code> and <code>map</code>, so a script that still passes it learns the boundary moved rather than getting a pack it believes carries prose.<sup><a href="#s3">[3]</a></sup></p>
+    </div>
+    <div class="gotcha">
+      <h4>Confidentiality flagging is opt-in</h4>
+      <p><code>confidential_markers</code> is empty by default — with none configured, nothing is ever flagged. A marker matches as a whole token of the <em>basename</em>, case-insensitively: <code>conf</code> marks <code>Report [conf].pptx</code> but not <code>Conference 2024.pptx</code>. Folder names are never consulted.<sup><a href="#s15">[15]</a></sup></p>
+    </div>
+    <div class="gotcha">
+      <h4><code>--per-prompt</code> above 10 warns but proceeds</h4>
+      <p>The pack is written first, then the warning prints: Copilot will silently ignore the file references past its limit.<sup><a href="#s3">[3]</a></sup></p>
+    </div>
+    <div class="gotcha">
+      <h4>A valueless option dies before the subcommand runs</h4>
+      <p><code>vkb copilot map --top</code> exits 1 even though <code>map</code> never reads <code>--top</code> — the guard forces every value-taking option to resolve up front, so an option that would have been silently ignored is refused instead.<sup><a href="#s3">[3]</a></sup></p>
+    </div>
+    <div class="gotcha">
+      <h4>An empty corpus is not refused</h4>
+      <p><code>vkb copilot map</code> will cheerfully write a zero-document map. Only a <code>--category</code> that matches nothing is refused — and that one refuses to write at all rather than overwriting a good map with an empty one.<sup><a href="#s4">[4]</a></sup></p>
+    </div>
+    <div class="gotcha">
+      <h4>The templates are yours to reword</h4>
+      <p><code>vkb init</code> copies <code>templates/</code> into <code>.vkb/templates/</code> and <code>vkb update</code> refreshes it. A corpus that edits its copy keeps the edit — what a prompt tells an assistant about <em>this</em> corpus is exactly the kind of thing a corpus should word for itself.<sup><a href="#s6">[6]</a></sup></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section id="sources">
+  <span class="sec-num">13 — Sources</span>
+  <h2>Sources</h2>
+  <p style="font-size:.87rem">All from the <code>vkb</code> repository at commit <code>c970afd</code>, plus packs generated live from it against a fixture corpus.</p>
+  <ol class="sources">
+    <li id="s1"><code>README.md</code> — "Cooperating with Microsoft 365 Copilot", "What leaves the working directory", "The return path" (lines 268–340), and the command reference (lines 252–265).</li>
+    <li id="s2"><code>lib/publish/copilot/Brief.ts</code> — <code>buildBrief</code>, <code>selectDocuments</code>, <code>resolveFreePackDirectory</code>, <code>slugify</code>, and the <code>DEFAULT_DOCUMENTS_PER_PROMPT</code> / <code>COPILOT_FILE_REFERENCE_LIMIT</code> constants.</li>
+    <li id="s3"><code>cli/copilot/CopilotCommand.ts</code> — <code>copilotCommand</code>, <code>reportExportBoundary</code> and <code>reportConfidentialDocuments</code>, and the help text (lines 2353–2368).</li>
+    <li id="s4"><code>lib/publish/copilot/CorpusMap.ts</code> — <code>buildCorpusMap</code>, <code>renderMap</code>, <code>documentLine</code>, <code>CORPUS_MAP_BASENAME</code>.</li>
+    <li id="s5"><code>lib/publish/copilot/Facts.ts</code> — <code>anchorInstructionFor</code>, <code>collectDocumentFacts</code>, <code>documentFactsBlock</code>; and <code>lib/content/extraction/Anchors.ts</code> for the anchor universe itself.</li>
+    <li id="s6"><code>lib/publish/copilot/Template.ts</code> — template resolution order and <code>{{VAR}}</code> substitution behaviour.</li>
+    <li id="s7"><code>skill/SKILL.md</code> — "Workflow: handing a synthesis task to an external assistant" (lines 513–535) and the command table (lines 128–129).</li>
+    <li id="s8"><code>templates/copilot-pack-readme.md.tmpl</code> — the pack's own README, plus a generated instance.</li>
+    <li id="s9"><code>templates/copilot-output-partial.md.tmpl</code> and <code>templates/copilot-consolidate.md.tmpl</code>.</li>
+    <li id="s10"><code>templates/copilot-verify.md.tmpl</code> — the adversarial verification prompt.</li>
+    <li id="s11"><code>templates/copilot-rules.md.tmpl</code> — the eight working rules.</li>
+    <li id="s12"><code>lib/publish/catalog/ListSources.ts</code> — the catalog engine, which carries no card prose, <code>catalogUsageNotes</code>, and the status-tag gate; <code>lib/knowledge/card/Card.ts</code> for <code>normalizeCardStatus</code>.</li>
+    <li id="s13"><code>lib/publish/copilot/Brief.spec.ts</code> — the sentinel boundary tests and the source-path test.</li>
+    <li id="s14"><code>templates/copilot-output-final.md.tmpl</code> — the provenance block and required output sections.</li>
+    <li id="s15"><code>lib/knowledge/card/Card.ts</code> — <code>confidentialMarkersIn</code>; <code>lib/platform/Paths.ts</code> for the empty <code>confidential_markers</code> default and the <code>03 - Output</code> output directory.</li>
+  </ol>
+</section>
+
+</main>
+</div>
+
+<script>
+"use strict";
+
+/* ---------------- data ---------------- */
+
+const PACK_SHAPES = {
+  single: {
+    caption: "2 documents, one prompt — no consolidation step.",
+    files: [
+      { name: "00 - Working rules.md" },
+      { name: "01 - Documents.md" },
+      { name: "02 - Prompt.md", key: "prompt-single" },
+      { name: "03 - Verification prompt.md", key: "verify" },
+      { name: "README.md", key: "readme-single" },
+      { name: "pack.json", key: "packjson" }
+    ]
+  },
+  multi: {
+    caption: "3 documents at --per-prompt 1 — three prompts, so a consolidation step appears and every later file shifts up.",
+    files: [
+      { name: "00 - Working rules.md" },
+      { name: "01 - Documents.md" },
+      { name: "02 - Prompt 1 of 3.md", key: "prompt-multi" },
+      { name: "03 - Prompt 2 of 3.md", key: "prompt-multi" },
+      { name: "04 - Prompt 3 of 3.md", key: "prompt-multi" },
+      { name: "05 - Consolidation prompt.md", key: "consolidate" },
+      { name: "06 - Verification prompt.md", key: "verify" },
+      { name: "README.md", key: "readme-multi" },
+      { name: "pack.json", key: "packjson" }
+    ]
+  }
+};
+
+const FILE_DETAIL = {
+  "00 - Working rules.md": {
+    title: "00 - Working rules.md",
+    optional: null,
+    body: "The eight rules, exactly as they are already inlined into every numbered prompt. It exists as a separate file so you can attach it once in a long chat instead of re-pasting it — and because the consolidation and verification prompts do <em>not</em> repeat the rules, so they need it attached.",
+    excerptLabel: "Header comment",
+    excerpt: "<!-- The rules inlined into every prompt of this pack; attach this file instead of re-pasting them. -->\n\n## Working rules\n\nYou are answering from a **specific, named set of documents** in this SharePoint site. A separate\ntool keeps a knowledge base built from those same documents; you have no access to it, so\neverything you need is in this prompt."
+  },
+  "01 - Documents.md": {
+    title: "01 - Documents.md",
+    optional: null,
+    body: "Every document the pack covers, with its deterministic facts and its citing instruction. A reference <em>for you</em> — the same entries are already inside each prompt, so this file never needs to be pasted into a chat. Entries are written as bullets rather than a table on purpose: pasted into a chat, a table's header row is easily separated from its rows, and a value then arrives with no idea what it is.",
+    excerptLabel: "Generated output",
+    excerpt: "# Documents selected for this task\n\n> Multi\n\n3 document(s), presented across 3 prompt(s).\n\n### 1. Migration/Chart deck.pptx\n- File name: `Chart deck.pptx` — in folder `Migration`\n- presentation (pptx) · modified 2026-08-06 · version 1\n- Citing: 4 slides — cite \"slide N\" with N between 1 and 4, never above it\n- Tags: migration, presentation, pptx\n\n### 2. Migration/Deck.pptx\n- File name: `Deck.pptx` — in folder `Migration`\n- presentation (pptx) · modified 2026-08-06 · version 1\n- Citing: 5 slides — cite \"slide N\" with N between 1 and 5, never above it\n- Tags: migration, presentation, pptx"
+  },
+  "prompt-single": {
+    title: "The prompt",
+    optional: null,
+    body: "Self-contained: task, the full working rules, this batch's documents with their facts, and the required output shape. With one prompt the output instructions are the <em>final</em> ones — produce the finished document, with its provenance block, Sources section and \"Not found / uncertain\" section. Everything below the <code>---</code> line is what you paste.",
+    excerptLabel: "Structure",
+    excerpt: "<!-- Prompt 1 of 1 — generated by `vkb copilot brief`.\n     Paste everything below the line into Microsoft 365 Copilot, and attach the documents it names\n     (paperclip, or type / and the file name). Do not edit the rules: they are the contract the\n     rest of this pack relies on. -->\n\n---\n\n# Task\n\n<the task, verbatim>\n\n## Working rules\n<rules 1–8, inlined>\n\n## Documents for this prompt\n\nThis prompt covers all 2 document(s) selected for this task. Attach these 2 documents to the\nchat (paperclip, or type `/` and the file name), or let Copilot find them by the path below.\n\n<one numbered facts block per document>\n\n## Required output\n<the final-document instructions>"
+  },
+  "prompt-multi": {
+    title: "One prompt per batch",
+    optional: null,
+    body: "Same self-contained structure, but the output instructions are the <em>partial</em> ones: produce <strong>findings</strong>, not a finished document. Grouped by question or theme rather than by document, one or two sentences each with a citation, figures quoted exactly, anything read off a chart marked <code>[from the figure]</code> and anything shaky marked <code>[uncertain]</code>.",
+    excerptLabel: "The sentence that scopes each batch",
+    excerpt: "This is prompt 2 of 3. It covers 1 of the 3 documents selected for this task — the rest are\nhandled by the other prompts, so do not try to answer the whole task here. Attach this document\nto the chat (paperclip, or type `/` and the file name), or let Copilot find it by the path below.\n\n…\n\nEnd with a short list headed **Not found here**: what the task asks for that these particular\ndocuments do not answer. That list is what stops the merge step from assuming silence means absence."
+  },
+  "consolidate": {
+    title: "Consolidation prompt",
+    optional: "only when there is more than one prompt",
+    body: "Merges the sets of findings into the finished document. It does not repeat the working rules, so attach <code>00 - Working rules.md</code> alongside it. Its own rules govern the merge itself.",
+    excerptLabel: "Merge rules",
+    excerpt: "- **Carry every citation through.** A claim that arrives with `document + anchor` keeps them.\n- **Do not add facts that are in none of the findings.**\n- **Where findings disagree, say so.** Never average two numbers, and never quietly pick one.\n- **Merge duplicates without inflating them.** The same fact found in three documents is one fact\n  with three sources, not three pieces of evidence.\n- **Keep the markers.** `[from the figure]` and `[uncertain]` travel with the claim.\n- **Collect every \"Not found here\" list** into the final \"Not found / uncertain\" section."
+  },
+  "verify": {
+    title: "Verification prompt",
+    optional: "always present",
+    body: "Run last, in a <strong>new</strong> chat, with the draft and its sources attached. Six checks, findings most serious first, ending on a one-line verdict. This is the only prompt in the pack that is identical for every pack — it takes no substituted variables at all.",
+    excerptLabel: "Framing",
+    excerpt: "# Your task: try to refute this document\n\nYou are given a draft — attached, or pasted below this prompt — written from the documents it\ncites, together with those documents. Your job is **not** to improve it, polish it, or confirm it.\nYour job is to find what is wrong with it.\n\nA reviewer asked \"is this right?\" says yes. So do not ask that. For each claim, ask: *what would\nhave to be true for this to be false, and can I see it?*"
+  },
+  "readme-single": {
+    title: "README.md",
+    optional: null,
+    body: "Generated for this pack's exact shape — the run order, which documents each step needs, and what to do with the result. Start here.",
+    excerptLabel: "Generated run steps (1 prompt, 2 documents)",
+    excerpt: "## How to run it\n\n1. **02 - Prompt.md** — paste it into a Copilot chat and attach the 2 documents it names.\n2. **03 - Verification prompt.md** — run it in a *new* chat with the draft,\n   `00 - Working rules.md` and its 2 source document(s) attached, and apply what it finds."
+  },
+  "readme-multi": {
+    title: "README.md",
+    optional: null,
+    body: "The same file, regenerated for three prompts — note that the consolidation step is spelled out with the number of finding sets it expects, and that it tells you to attach the rules file because that prompt does not repeat them.",
+    excerptLabel: "Generated run steps (3 prompts, 3 documents)",
+    excerpt: "## How to run it\n\n1. **02 - Prompt 1 of 3.md** — paste it into a Copilot chat and attach the document it names. Keep the answer.\n2. **03 - Prompt 2 of 3.md** — paste it into a Copilot chat and attach the document it names. Keep the answer.\n3. **04 - Prompt 3 of 3.md** — paste it into a Copilot chat and attach the document it names. Keep the answer.\n4. **05 - Consolidation prompt.md** — paste it, then paste the 3 sets of findings underneath it.\n   Attach `00 - Working rules.md` too: unlike the numbered prompts, this one does not repeat the rules.\n5. **06 - Verification prompt.md** — run it in a *new* chat with the draft, `00 - Working rules.md`\n   and its 3 source document(s) attached, and apply what it finds."
+  },
+  "packjson": {
+    title: "pack.json",
+    optional: null,
+    body: "The record of which document versions this pack's answers rest on. If <code>vkb new</code> later reports one of them as changed, the answers produced from this pack predate that change — regenerate the pack rather than patching the deliverable. It is also why an existing pack directory is never reused.",
+    excerptLabel: "Generated output (abridged)",
+    excerpt: "{\n  \"task\": \"Multi\",\n  \"corpus\": \"src\",\n  \"generatedAt\": \"2026-08-06T07:34:25.248Z\",\n  \"contentLanguage\": \"English\",\n  \"documentsPerPrompt\": 1,\n  \"promptCount\": 3,\n  \"documents\": [\n    {\n      \"path\": \"Migration/Chart deck.pptx\",\n      \"version\": 1,\n      \"modified\": \"2026-08-06T09:34:03\",\n      \"confidential\": false,\n      \"anchors\": { \"numberedUnit\": \"slide\", \"highestNumber\": 4, \"sheetNames\": [] }\n    },\n    …\n  ]\n}"
+  }
+};
+
+const RULES = [
+  { n: 1, title: "Use only the documents named in this prompt.",
+    body: "They are listed with their exact folder and file name. Never substitute a similarly named one. <em>\"You cannot list folders or count files here, so do not try; the list in this prompt is the complete set for this task.\"</em> A document that cannot be found is a finding to report plainly, not something to work around quietly.",
+    why: "Copilot cannot enumerate a folder — left to itself, it answers from whatever it happens to surface." },
+  { n: 2, title: "Cite every claim, with an anchor.",
+    body: "The document by the path given, plus the location inside it: <code>slide 12</code>, <code>page 4</code>, <code>sheet Orders</code>. Each document states the range it actually has; never cite outside it, and never invent a number.",
+    why: "\"An anchor nobody can look up is worse than no anchor, because it looks checked.\"" },
+  { n: 3, title: "Read the charts, not just the text.",
+    body: "The one instruction vkb cannot follow itself. The knowledge base is built from extracted text, which arrives in arbitrary order and loses charts, diagrams, colour coding, icons and marked scales entirely. State explicitly what the figures show — values, trends, labels, colour meanings, which items a diagram connects.",
+    why: "This is evidence nothing else in the workflow can see, and it is often where the actual point of a slide lives." },
+  { n: 4, title: "Be careful with \"value X belongs to item Y\".",
+    body: "A score per category, a colour per status, a person per role, a figure per column. For each such claim, say what in the layout ties the two together; where the pairing is not visually unambiguous, mark it <code>[uncertain]</code> rather than asserting it.",
+    why: "\"The single most common way a confident answer turns out to be wrong\" — two separate lists paired in reading order rather than by how they line up visually." },
+  { n: 5, title: "Take facts from the documents themselves.",
+    body: "Not from a summary, not from a description, not from an earlier answer of your own. If one of the listed documents is itself a synthesis, treat it as somebody's reading rather than as evidence — and say so when you use it.",
+    why: "The compounding error: quoting a synthesis silently promotes one summariser's interpretation to fact, and no later reviewer can tell it happened." },
+  { n: 6, title: "Be precise about what you did not find.",
+    body: "Never write that something \"does not appear anywhere\" — you have only seen the documents in this prompt. Write \"not in the documents provided\" instead, and list plainly what was looked for and not found.",
+    why: "\"An honest gap is more useful than a smooth answer.\"" },
+  { n: 7, title: "Answer in the corpus's content language.",
+    body: "Substituted as the language's <em>name</em>, not its code — \"answer in nl\" is not an instruction anyone can follow reliably. It holds whichever language the instructions themselves happen to be written in.",
+    why: "The corpus and everything written from it share one language; a deliverable in the wrong one cannot be filed." },
+  { n: 8, title: "Flag confidential material.",
+    body: "Documents marked confidential in the prompt are marked for a reason. Say when a claim comes from one.",
+    why: "The marker travels with the facts, so the deliverable carries it too." }
+];
+
+const OPTIONS = [
+  { opt: "--search \"<terms>\"", cmd: "brief", def: "—", desc: "Select documents by BM25 search over the corpus index. Builds the index on demand if there isn't one. Combines with --category to scope the search." },
+  { opt: "--category X", cmd: "brief · map", def: "—", desc: "On brief with no --search: selects the whole category. With --search: filters the search. On map: scopes the map, and rewrites its usage notes to drop the completeness claim. Matching nothing is an error that names the real categories." },
+  { opt: "--docs \"a;b\"", cmd: "brief", def: "—", desc: "Name documents explicitly, semicolon-separated, relative to the working copy. Resolved first and never dropped by --top. A path the manifest has no active record for is reported as unresolved." },
+  { opt: "--top N", cmd: "brief", def: "12", desc: "How many search hits to take. Whole number, 1 or higher." },
+  { opt: "--per-prompt N", cmd: "brief", def: "7", desc: "Documents per prompt. The default sits under Copilot's 10-file reference limit, leaving room for the rules file. Above 10 it warns but still generates." },
+  { opt: "--name <slug>", cmd: "brief", def: "from the task", desc: "The pack's folder name. Slugified either way: lowercased, punctuation to hyphens, truncated to 60 characters." },
+  { opt: "--include-prose", cmd: "brief · map", def: "—", desc: "Removed. Passing it exits 1: no card prose ever leaves the working directory, because a card is a search signal and an external assistant is an agent too." },
+  { opt: "--json", cmd: "brief · map", def: "off", desc: "Emit the result object instead of the human report. Note it suppresses every warning, including the confidentiality and unresolved-document notices." }
+];
+
+/* ---------------- render: pack explorer ---------------- */
+
+let currentShape = "single";
+let currentFileIndex = 0;
+
+function detailFor(file) {
+  return FILE_DETAIL[file.key || file.name] || null;
+}
+
+function renderExplorer() {
+  const shape = PACK_SHAPES[currentShape];
+  const list = document.getElementById("fileList");
+  const body = document.getElementById("fileBody");
+  if (!list || !body) return;
+
+  list.innerHTML = '<div class="grouphead">03 - Output / copilot / &lt;slug&gt; /</div>';
+  shape.files.forEach(function (file, index) {
+    const button = document.createElement("button");
+    button.className = "fbtn";
+    button.type = "button";
+    button.setAttribute("role", "tab");
+    button.setAttribute("aria-selected", index === currentFileIndex ? "true" : "false");
+    button.textContent = file.name;
+    const detail = detailFor(file);
+    if (detail && detail.optional) {
+      const span = document.createElement("span");
+      span.className = "opt";
+      span.textContent = detail.optional;
+      button.appendChild(span);
+    }
+    button.addEventListener("click", function () {
+      currentFileIndex = index;
+      renderExplorer();
+    });
+    list.appendChild(button);
+  });
+
+  const file = shape.files[currentFileIndex] || shape.files[0];
+  const detail = detailFor(file);
+  let html = '<h4>' + file.name + '</h4>';
+  if (detail) {
+    html += '<p>' + detail.body + '</p>';
+    if (detail.excerpt) {
+      html += '<div class="excerpt-label">' + detail.excerptLabel + '</div>';
+      const pre = document.createElement("div");
+      pre.className = "excerpt";
+      pre.textContent = detail.excerpt;
+      html += pre.outerHTML;
+    }
+  } else {
+    html += '<p>No detail recorded for this file.</p>';
+  }
+  html += '<p style="font-size:.8rem;color:var(--ink-faint);margin-top:1rem;margin-bottom:0">' + shape.caption + '</p>';
+  body.innerHTML = html;
+}
+
+document.querySelectorAll(".tab.shape").forEach(function (tab) {
+  tab.addEventListener("click", function () {
+    document.querySelectorAll(".tab.shape").forEach(function (other) {
+      other.setAttribute("aria-selected", other === tab ? "true" : "false");
+    });
+    currentShape = tab.dataset.shape;
+    currentFileIndex = 0;
+    renderExplorer();
+  });
+});
+renderExplorer();
+
+/* ---------------- render: rules ---------------- */
+
+(function renderRules() {
+  const container = document.getElementById("rulesList");
+  if (!container) return;
+  container.innerHTML = RULES.map(function (rule) {
+    return '<details class="rule">' +
+      '<summary><span class="rn">' + rule.n + '</span><span>' + rule.title + '</span></summary>' +
+      '<div class="body"><p>' + rule.body + '</p><p class="why">' + rule.why + '</p></div>' +
+      '</details>';
+  }).join("");
+})();
+
+/* ---------------- render: options table ---------------- */
+
+(function renderOptions() {
+  const tbody = document.querySelector("#optTable tbody");
+  const filter = document.getElementById("optFilter");
+  const count = document.getElementById("optCount");
+  if (!tbody) return;
+
+  function draw(term) {
+    const needle = (term || "").trim().toLowerCase();
+    const rows = OPTIONS.filter(function (row) {
+      if (!needle) return true;
+      return (row.opt + " " + row.cmd + " " + row.desc).toLowerCase().indexOf(needle) !== -1;
+    });
+    tbody.innerHTML = rows.map(function (row) {
+      return "<tr><td class='opt'>" + row.opt + "</td><td>" + row.cmd + "</td><td class='def'>" + row.def + "</td><td>" + row.desc + "</td></tr>";
+    }).join("") || "<tr><td colspan='4' style='color:var(--ink-faint)'>No option matches that.</td></tr>";
+    if (count) count.textContent = rows.length + " of " + OPTIONS.length;
+  }
+
+  if (filter) filter.addEventListener("input", function () { draw(filter.value); });
+  draw("");
+})();
+
+/* ---------------- tabs (commands section) ---------------- */
+
+document.querySelectorAll(".tab[data-tab]").forEach(function (tab) {
+  tab.addEventListener("click", function () {
+    const group = tab.parentElement;
+    group.querySelectorAll(".tab[data-tab]").forEach(function (other) {
+      other.setAttribute("aria-selected", other === tab ? "true" : "false");
+    });
+    const section = group.closest("section");
+    section.querySelectorAll(".tabpanel[data-panel]").forEach(function (panel) {
+      panel.hidden = panel.dataset.panel !== tab.dataset.tab;
+    });
+  });
+});
+
+/* ---------------- scrollspy ---------------- */
+
+(function scrollspy() {
+  const links = Array.prototype.slice.call(document.querySelectorAll("#toc a"));
+  const sections = links
+    .map(function (link) { return document.querySelector(link.getAttribute("href")); })
+    .filter(Boolean);
+  if (!sections.length || typeof IntersectionObserver === "undefined") {
+    if (links[0]) links[0].classList.add("active");
+    return;
+  }
+  const visible = new Set();
+  const observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) visible.add(entry.target.id);
+      else visible.delete(entry.target.id);
+    });
+    let activeId = null;
+    for (let i = 0; i < sections.length; i++) {
+      if (visible.has(sections[i].id)) { activeId = sections[i].id; break; }
+    }
+    links.forEach(function (link) {
+      link.classList.toggle("active", link.getAttribute("href") === "#" + activeId);
+    });
+  }, { rootMargin: "-10% 0px -70% 0px", threshold: 0 });
+  sections.forEach(function (section) { observer.observe(section); });
+})();
+</script>
+</body>
+</html>

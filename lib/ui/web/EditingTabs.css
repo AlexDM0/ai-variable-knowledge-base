@@ -1,0 +1,283 @@
+/* The editing tabs — Labels, Sources and Config — and the Operations panel. Linked after `OpenPage.css`
+   and builds on its components. No colour is written here: every colour is a live name from `Theme.css`. */
+
+/* ---------- shared by the four ---------- */
+.button-danger{background:var(--bad-fill);border-color:var(--bad);color:var(--bad);font-weight:600}
+.button-danger:hover:not(:disabled){background:var(--bad-fill-hover);border-color:var(--bad)}
+.spinner{display:inline-block;flex:none;width:12px;height:12px;border:2px solid var(--accent-edge);border-top-color:var(--accent);border-radius:50%;
+  animation:editing-spin .7s linear infinite}
+@keyframes editing-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation-duration:2.4s}}
+/* A native <progress>, so assistive technology reads it as one. */
+.meter{-webkit-appearance:none;appearance:none;display:block;width:100%;height:6px;border:0;border-radius:3px;background:var(--surface2);overflow:hidden}
+.meter::-webkit-progress-bar{background:var(--surface2);border-radius:3px}
+.meter::-webkit-progress-value{background:var(--accent);border-radius:3px}
+.meter::-moz-progress-bar{background:var(--accent);border-radius:3px}
+.form-field{display:grid;gap:4px}
+.form-actions{display:flex;gap:8px;align-items:center}
+.table-scroll{overflow-x:auto}
+
+.segmented{display:inline-flex;gap:2px;padding:2px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius)}
+.segment{height:26px;padding:0 12px;border:0;border-radius:6px;background:none;color:var(--ink2);font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap}
+.segment:hover{color:var(--ink)}
+.segment[aria-pressed="true"]{background:var(--action);color:var(--on-action)}
+.segmented-primary .segment{height:28px;padding:0 15px;font-size:13px;font-weight:600}
+
+/* ---------- the confirmation dialog ---------- */
+.confirm-dialog{width:min(520px,92vw);max-height:86vh;padding:0;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.confirm-dialog::backdrop{background:var(--backdrop)}
+.confirm-dialog-content{display:grid;gap:12px;padding:20px 22px 18px}
+.confirm-dialog-title{font-size:15.5px;font-weight:650;line-height:1.35}
+.confirm-dialog-body{display:grid;gap:9px;color:var(--ink2);font-size:13px}
+.confirm-dialog-body code{color:var(--ink)}
+.confirm-dialog-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:6px}
+
+/* ---------- the page after the server has stopped ---------- */
+.server-stopped{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;background:var(--bg)}
+.server-stopped-card{max-width:500px;display:grid;gap:10px;text-align:center;color:var(--ink2)}
+.server-stopped-card h2{font-size:18px;color:var(--ink)}
+.server-stopped-card h2:focus{outline:none}
+
+/* ---------- the Operations panel ---------- */
+.operations{position:relative;display:flex;align-items:center}
+.operations-toggle{display:inline-flex;align-items:center;gap:7px;height:30px;max-width:min(380px,40vw);padding:0 10px;border:1px solid var(--border);border-radius:var(--radius);
+  background:var(--surface2);color:var(--ink2);font-size:12px;cursor:pointer}
+.operations-toggle:hover,.operations-toggle[aria-expanded="true"]{color:var(--ink);border-color:var(--accent-edge)}
+.operations-toggle.running{color:var(--ink)}
+.operations-toggle-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.operations-toggle-meter{flex:none;width:44px;height:4px}
+.operations-popover{position:absolute;top:calc(100% + 10px);right:0;z-index:30;width:min(460px,calc(100vw - 24px));max-height:calc(100vh - var(--header-height) - 28px);overflow:auto;
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
+.operations-popover-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:10px 10px 8px 16px;background:var(--surface);border-bottom:1px solid var(--border)}
+.operations-popover-head h2{font-size:13px;font-weight:650}
+.operations-section{display:grid;gap:8px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.operations-section h3{font-size:11.5px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2)}
+.operations-sync-modes{display:grid;gap:2px;margin:0;padding:0;border:0}
+.radio-choice{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 9px;align-items:baseline;padding:6px 8px;border-radius:var(--radius-small);cursor:pointer}
+.radio-choice:hover{background:var(--surface2)}
+.radio-choice input{margin:0;accent-color:var(--accent)}
+.radio-choice-text{display:grid;gap:1px}
+.radio-choice-title{font-size:12.5px;font-weight:600;color:var(--ink)}
+.operations-accept-deletions{margin-top:2px}
+.operations-actions{display:flex;gap:8px}
+.operations-failure{white-space:pre-wrap;overflow-wrap:anywhere}
+.operations-report{display:grid;gap:8px}
+.operations-report-title{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:13px}
+.operations-stage{color:var(--ink2)}
+.operations-counter{color:var(--ink3);font-variant-numeric:tabular-nums}
+.operations-outcome{font-size:12.5px;overflow-wrap:anywhere;white-space:pre-wrap}
+.operation-log{max-height:220px;overflow:auto;margin:0;padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-small);
+  font:11.5px/1.5 var(--font-mono);color:var(--ink2);white-space:pre-wrap;overflow-wrap:anywhere}
+.operations-foot{display:flex;justify-content:flex-end;padding:12px 16px}
+.stop-server{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* ---------- the Labels tab ---------- */
+.labels-tab{display:grid;gap:16px}
+.labels-toolbar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
+.labels-filter{flex:1 1 240px;max-width:440px}
+.label-mode-note{display:flex;gap:8px;align-items:baseline;padding:7px 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:12.5px}
+.label-mode-note.permissive{color:var(--ok);background:var(--ok-wash);border-color:var(--ok-line)}
+.label-mode-note.restrictive{color:var(--warn);background:var(--warn-wash);border-color:var(--warn-line)}
+.label-mode-note-mark{flex:none;font-weight:700}
+.label-mode-note em{font-style:normal;font-weight:700;text-decoration:underline}
+
+/* A <button> inherits no font, colour or alignment, so those are undone to sit beside the other tiles. */
+button.tile{width:100%;font:inherit;color:inherit;text-align:left}
+.label-jump-tile{cursor:default}
+.label-jump-tile.actionable{background:var(--warn-wash);border-color:var(--warn-line);cursor:pointer}
+.label-jump-tile.actionable:hover{border-color:var(--warn)}
+.label-jump-tile.actionable .label-jump-cue{color:var(--warn)}
+.label-jump-cue{margin-top:5px}
+
+/* ---------- the tree ---------- */
+.label-tree-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.label-tree-head{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border);
+  font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)}
+.label-tree-head-name{font-weight:650;color:var(--ink2)}
+.label-tree-head-spacer{margin-left:auto}
+.label-minibutton{height:24px;padding:0 9px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);color:var(--ink2);
+  font-size:11px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.label-minibutton:hover:not(:disabled){color:var(--ink);border-color:var(--accent-edge)}
+.label-minibutton:disabled{cursor:default;opacity:.4}
+/* Accent rather than warn: warn means outstanding work on this screen, and a pressed filter is not that. */
+.label-minibutton.on{background:var(--action);border-color:var(--action);color:var(--on-action)}
+
+/* A fixed height: the viewport bounds how many rows exist in the DOM at once. */
+.label-tree-viewport{position:relative;height:min(62vh,640px);overflow:auto;outline:none;overscroll-behavior:contain}
+.label-tree-viewport:focus-visible{box-shadow:inset 0 0 0 2px var(--accent-edge)}
+.label-tree-sizer{position:relative;width:100%}
+/* Every row is exactly the height LabelTreeViewport.tsx writes onto it, so nothing inside may wrap. */
+.label-row{position:absolute;left:0;right:0;display:flex;align-items:center;gap:7px;padding:0 12px 0 0;font-size:13px;white-space:nowrap;cursor:default;
+  border-left:3px solid transparent}
+.label-row:hover{background:var(--surface2)}
+.label-row.active{background:var(--surface2);border-left-color:var(--accent)}
+.label-tree-viewport:focus-visible .label-row.active{background:var(--accent-wash)}
+/* Dimming alone reads as "disabled", so the red rail carries "excluded" and the strikethrough confirms it. */
+.label-row.ignored{border-left-color:var(--bad);opacity:var(--ignored-dim)}
+.label-row.ignored.active{opacity:.85}
+.label-row.ignored .label-row-name{text-decoration:line-through;text-decoration-color:var(--bad)}
+/* One repeating background rather than an element per depth level, for thousands of rows. */
+.label-row-indent{flex:none;align-self:stretch;background-image:repeating-linear-gradient(to right,var(--border) 0 1px,transparent 1px 16px);background-position:7px 0}
+.label-twisty{flex:none;width:16px;text-align:center;color:var(--ink3);cursor:pointer;user-select:none;font-size:10px}
+.label-twisty:hover{color:var(--ink)}
+.label-twisty.leaf{cursor:default;visibility:hidden}
+.label-twisty.inert{cursor:default;opacity:.4}
+.label-twisty.inert:hover{color:var(--ink3)}
+.label-row-icon{flex:none;width:14px;color:var(--ink3);font-size:11px;text-align:center}
+.label-row.directory .label-row-icon{color:var(--accent)}
+.label-row-icon.image{color:var(--ink2)}
+.label-row-icon.image.undecided{color:var(--warn)}
+.label-row-name{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.label-row.directory .label-row-name{font-weight:600}
+.label-row-spacer{flex:1;min-width:8px}
+.label-row-meta{flex:none;color:var(--ink3);font-size:11px;font-variant-numeric:tabular-nums}
+.label-row-badges{flex:none;display:flex;gap:5px;align-items:center}
+/* The second ink, not the third: the third falls under 4.5:1 at this size in the light theme. */
+.label-badge{font-size:10px;line-height:1.6;padding:0 6px;border-radius:4px;background:var(--surface2);color:var(--ink2);white-space:nowrap}
+.label-badge.override{color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent-edge)}
+.label-badge.inherited{font-style:italic}
+.label-badge.nocard{color:var(--warn)}
+.label-badge.image{box-shadow:inset 0 0 0 1px var(--border)}
+.label-badge.image.undecided{color:var(--warn);background:var(--warn-wash);box-shadow:inset 0 0 0 1px var(--warn-line)}
+.label-badge.image.stale{color:var(--bad)}
+.label-badge.image.read{color:var(--ok)}
+
+/* ---------- the tri-state control ---------- */
+.label-tristate{flex:none;display:flex;gap:2px;padding:1px;background:var(--surface2);border:1px solid var(--border);border-radius:7px}
+.label-state{padding:1px 8px;border:0;border-radius:5px;background:none;color:var(--ink3);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.label-state:hover{color:var(--ink)}
+.label-state.on.data{background:var(--ok-fill);color:var(--ok)}
+.label-state.on.ignored{background:var(--bad-fill);color:var(--bad)}
+.label-state.on.inherit{background:var(--action);color:var(--on-action)}
+
+/* Not in `.label-row-badges`, which the narrow-screen rule drops. The two buttons over each glyph are
+   transparent rather than hidden, so they still take the pointer. */
+.label-stars{flex:none;align-self:stretch;display:flex;align-items:stretch;gap:1px;padding:0 2px}
+.label-star{position:relative;display:flex;align-items:center;justify-content:center;width:13px}
+.label-star-glyph{font-size:13px;pointer-events:none}
+.label-star-half{position:absolute;top:0;bottom:0;width:50%;padding:0;border:0;background:none;opacity:0;cursor:pointer}
+.label-star-half.left{left:0}
+.label-star-half.right{right:0}
+.label-stars.exact .label-star-glyph{color:var(--accent)}
+.label-stars.derived .label-star-glyph{color:var(--ink3)}
+.label-star:hover .label-star-glyph{color:var(--accent)}
+.label-star-clear{flex:none;align-self:center;margin-left:3px;padding:2px 5px;border:0;border-radius:5px;background:none;color:var(--ink3);font-size:12px;line-height:1;cursor:pointer}
+.label-star-clear:hover:not(:disabled){color:var(--bad);background:var(--bad-fill)}
+.label-star-clear.inert{opacity:.25;cursor:default}
+
+.label-tree-empty{padding:10px 14px;color:var(--ink3);font-size:13px;font-style:italic;border-top:1px solid var(--border)}
+.label-key-hint{padding:7px 12px;border-top:1px solid var(--border);color:var(--ink3);font-size:11.5px}
+.label-key-hint kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--border);border-radius:4px;background:var(--surface2);color:var(--ink2);
+  font-size:10.5px;line-height:1.6;text-align:center}
+
+/* ---------- what a preview reports beyond the pending bar ---------- */
+.label-preview-section{display:grid;gap:6px}
+.label-mixed-cards{display:grid;gap:8px;margin-top:6px}
+.label-mixed-card{display:grid;gap:2px;padding-left:11px;border-left:2px solid var(--warn-line)}
+.label-mixed-card-name{color:var(--ink);font-size:12.5px;overflow-wrap:anywhere}
+.label-mixed-card-sources{color:var(--ink2);font-size:11.5px;overflow-wrap:anywhere}
+.label-path-list{display:grid;gap:2px;margin-top:4px;padding-left:18px;list-style:disc;color:var(--ink2);font-size:12px}
+.label-path-list li{overflow-wrap:anywhere}
+
+/* ---------- the pending bar ----------
+   Sticky at the foot of the tab, so the button and its consequences never scroll out of view. */
+.label-pending-bar{position:sticky;bottom:12px;z-index:5;display:grid;gap:10px;padding:11px 14px;background:rgba(var(--surface-rgb),.96);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.label-pending-row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.label-pending-summary{flex:1 1 320px;min-width:0;color:var(--ink2);font-size:13px;overflow-wrap:anywhere}
+.label-pending-summary strong{color:var(--ink)}
+.label-pending-summary strong.tone-bad{color:var(--bad)}
+.label-pending-summary strong.tone-ok{color:var(--ok)}
+.label-pending-summary strong.tone-warn{color:var(--warn)}
+.label-pending-actions{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.label-commit-meter{display:inline-block;vertical-align:middle;width:160px;max-width:30vw;margin:0 8px}
+.label-commit-refusal{margin:0}
+
+/* ---------- the toast ----------
+   Top right: the pending bar grows a refusal notice exactly when a toast arrives. */
+.label-toast-region{position:fixed;top:calc(var(--header-height) + 14px);right:20px;z-index:40;max-width:min(460px,84vw);pointer-events:none}
+.label-toast{padding:11px 15px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);
+  color:var(--ink2);font-size:13px;overflow-wrap:anywhere;pointer-events:auto}
+.label-toast.ok{border-color:var(--ok-line)}
+.label-toast.bad{border-color:var(--bad);color:var(--ink)}
+
+/* Narrow: the badges and the count go and the name takes their room. Nothing wraps: the row height is
+   fixed for the windowing. */
+@media (max-width:820px){
+  .label-row-meta,.label-row-badges,.label-row-spacer{display:none}
+  .label-row{gap:4px;padding-right:4px}
+  .label-row-name{flex:1 1 0}
+  .label-state{padding:1px 5px;letter-spacing:0}
+}
+
+/* ---------- the Sources tab ---------- */
+.sources-privacy{margin:-4px 0 10px}
+.source-list{display:grid;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+.source-row{display:grid;grid-template-columns:minmax(120px,220px) auto minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--surface2)}
+.source-row:last-child{border-bottom:0}
+.source-mount{min-width:0;overflow-wrap:anywhere;font-weight:500}
+.source-reachability{font-size:12.5px}
+@media (max-width:720px){
+  .source-row{grid-template-columns:minmax(0,1fr) auto}
+  .source-reachability{grid-column:1 / -1}
+}
+.sources-change{margin-top:10px}
+.source-form{display:grid;gap:10px;align-content:start}
+.orgchart-list{display:grid;gap:12px;margin-top:10px}
+.orgchart-panel{display:grid;gap:10px}
+.orgchart-head{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+.orgchart-mount{font-size:13.5px;font-weight:600}
+.lookup-result{display:grid;gap:8px}
+.lookup-result.stale .lookup-answer{opacity:.55}
+.lookup-answer{padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-small);font-size:12.5px;overflow-wrap:anywhere}
+.lookup-provenance{margin-top:10px;color:var(--ink3)}
+.lookup-provenance summary{cursor:pointer;font-size:12px}
+.json-object{display:grid;gap:3px;margin:0}
+.json-entry{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr);gap:10px}
+.json-entry dt{color:var(--ink3)}
+.json-entry dd{margin:0;min-width:0;color:var(--ink)}
+.json-list{display:grid;gap:8px;padding-left:20px;list-style:decimal}
+.json-list-item{padding-left:4px}
+.json-list-item > .json-object{padding:7px 9px;border:1px solid var(--border);border-radius:var(--radius-small);background:var(--surface)}
+.json-absent{color:var(--ink3);font-style:italic}
+.json-number{font-variant-numeric:tabular-nums}
+
+/* ---------- the Config tab ---------- */
+.config-lead{margin:-4px 0 10px}
+.config-list{display:grid;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+.config-row{display:grid;grid-template-columns:minmax(160px,240px) minmax(0,1fr);gap:6px 20px;padding:12px 14px;border-bottom:1px solid var(--surface2)}
+.config-row:last-child{border-bottom:0}
+@media (max-width:720px){.config-row{grid-template-columns:minmax(0,1fr)}}
+.config-key{display:grid;gap:2px;align-content:start}
+.config-key label{font-weight:600;cursor:pointer}
+.config-current{color:var(--ink3);font-size:12px;overflow-wrap:anywhere}
+.config-edit{display:grid;gap:4px}
+.config-edit-controls{display:flex;gap:8px}
+.config-edit-controls .text-input,.config-edit-controls .select{flex:1;max-width:460px}
+.config-restart .notice-body code{color:var(--ink)}
+.config-embedding{display:grid;gap:10px}
+.model-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.model-table th,.model-table td{padding:8px 10px;border-bottom:1px solid var(--surface2);text-align:left;vertical-align:top}
+.model-table thead th{color:var(--ink3);font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.model-table tbody tr:last-child th,.model-table tbody tr:last-child td{border-bottom:0}
+.model-table tbody th{font-weight:500}
+.config-configured{margin-left:8px;color:var(--accent)}
+.config-server-note{display:block;margin-top:2px}
+.model-action{text-align:right;white-space:nowrap}
+
+/* ---------- the Sources tab's person card ---------- */
+.person-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.person-card{display:grid;gap:3px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-small);background:var(--surface)}
+.person-card-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.person-name{font-size:13.5px;font-weight:600;color:var(--ink)}
+.person-matched-on{margin-left:auto;color:var(--ink3);font-size:11.5px}
+.person-role{margin:0;color:var(--ink2)}
+.person-facts{display:grid;gap:3px;margin:4px 0 0}
+.person-fact{display:grid;grid-template-columns:minmax(64px,90px) minmax(0,1fr);gap:10px}
+.person-fact dt{color:var(--ink3)}
+.person-fact dd{margin:0;min-width:0;color:var(--ink)}
+.person-none{margin:0;color:var(--ink2)}
+.person-more{margin:8px 0 0;color:var(--ink3);font-style:italic}
+
+/* Focused as a whole (tabindex="-1") so a screen reader announces the region; it is not a control, so no ring. */
+.operations-popover:focus{outline:none}

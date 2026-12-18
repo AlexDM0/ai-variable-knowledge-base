@@ -1,0 +1,77 @@
+<!-- Facts drawn here, and the file each was verified against.
+     pre.rendering runs inside the extraction pass, after the sidecar .. lib/pipeline/ExtractPass.ts enrichExtractions
+     the gate is .pptx .pptm .docx .docm .pdf ......................... lib/pipeline/ExtractPass.ts PRE_RENDERED_EXTENSIONS
+     .xlsx is excluded because an export covers the active sheet only .. lib/pipeline/ExtractPass.ts notRenderableReason
+     an e.mail has no pages to render ................................ lib/pipeline/ExtractPass.ts notRenderableReason
+     LibreOffice leads every chain; PowerPoint / Keynote / Word follow . lib/content/Render.ts converterChainFor
+     a .pdf is passed through, never converted ....................... lib/content/Render.ts ensurePdf
+     rasterizing is poppler pdftoppm at 150 dpi ...................... lib/content/Render.ts renderDocument, RENDER_DPI
+     pages are page-N.png, zero padding renamed away ................. lib/content/Render.ts renderDocument
+     the pages live in the document's own extraction folder .......... lib/platform/ExtractionLayout.ts PAGES_DIRECTORY_BASENAME
+     pages.json and, for an Office format, source.pdf sit beside them . lib/content/Render.ts RENDER_CACHE_MANIFEST_FILE
+     the sidecar records status, directory and pageCount ............. lib/content/extraction/ExtractionMeta.ts RenderRecord
+     a failure is recorded, never fatal .............................. lib/pipeline/ExtractPass.ts MissingRenderToolError branch
+     a rename moves the whole folder, pages included ................. py/sync.py (the extraction folder move)
+     vkb render stays the manual fallback ............................ lib/content/Render.ts renderDocument -->
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="320" viewBox="0 0 680 320" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <title>Pre-rendering a document</title>
+  <desc>After an extraction is written, five formats pass a gate and are converted to PDF and rasterized to one PNG per page; everything else is recorded as not-renderable, and the outcome is written back into the sidecar.</desc>
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto">
+      <path d="M0,0 L8,4.5 L0,9 z" fill="#73726c"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="678" height="318" rx="16" fill="#FAF9F5" stroke="#ECE7DC" stroke-width="1.5"/>
+
+  <text x="40" y="34" font-size="18" font-weight="500" fill="#3d3d3a">Pre-rendering a document</text>
+  <text x="40" y="56" font-size="13" fill="#73726c">paid once at sync time, and never fatal when the machine cannot do it</text>
+
+  <!-- connectors -->
+  <path d="M190,112 L218,112" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M412,112 L440,112" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="426" y="106" font-size="11" fill="#73726c" text-anchor="middle">no</text>
+  <path d="M317,140 L317,158 L115,158 L115,172" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="325" y="153" font-size="11" fill="#73726c">yes</text>
+  <path d="M190,204 L218,204" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M412,204 L440,204" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M542,232 L542,248" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <!-- row 1 -->
+  <rect x="40" y="84" width="150" height="56" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="115" y="108" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">Extraction done</text>
+  <text x="115" y="126" font-size="11" fill="#5F5E5A" text-anchor="middle">the sidecar is on disk</text>
+
+  <rect x="222" y="84" width="190" height="56" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="317" y="108" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Renderable format?</text>
+  <text x="317" y="127" font-size="10" fill="#185FA5" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">.pptx .pptm .docx .docm .pdf</text>
+
+  <rect x="444" y="84" width="196" height="56" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="542" y="104" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">Not rendered</text>
+  <text x="542" y="120" font-size="10" fill="#5F5E5A" text-anchor="middle">.xlsx — an export shows one sheet</text>
+  <text x="542" y="133" font-size="10" fill="#5F5E5A" text-anchor="middle">.msg — an e-mail has no pages</text>
+
+  <!-- row 2 -->
+  <rect x="40" y="176" width="150" height="56" rx="8" fill="#FAECE7" stroke="#F3D2C5"/>
+  <text x="115" y="196" font-size="14" font-weight="500" fill="#712B13" text-anchor="middle">Convert to PDF</text>
+  <text x="115" y="212" font-size="10" fill="#993C1D" text-anchor="middle">LibreOffice, then Office</text>
+  <text x="115" y="225" font-size="10" fill="#993C1D" text-anchor="middle">a .pdf skips this step</text>
+
+  <rect x="222" y="176" width="190" height="56" rx="8" fill="#FAECE7" stroke="#F3D2C5"/>
+  <text x="317" y="200" font-size="14" font-weight="500" fill="#712B13" text-anchor="middle">pdftoppm → PNG</text>
+  <text x="317" y="218" font-size="11" fill="#993C1D" text-anchor="middle">one file per page, 150 dpi</text>
+
+  <rect x="444" y="176" width="196" height="56" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="542" y="196" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">Rendered pages</text>
+  <text x="542" y="211" font-size="10" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">_extracted/&lt;rel&gt;/pages/</text>
+  <text x="542" y="224" font-size="10" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">page-N.png · pages.json</text>
+
+  <!-- row 3 -->
+  <rect x="40" y="252" width="372" height="48" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="226" y="272" font-size="11" fill="#5F5E5A" text-anchor="middle">A rename moves the document's whole folder, pages included, and a</text>
+  <text x="226" y="288" font-size="11" fill="#5F5E5A" text-anchor="middle">failure is recorded rather than raised. `vkb render` is the fallback.</text>
+
+  <rect x="444" y="252" width="196" height="48" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="542" y="272" font-size="13" font-weight="500" fill="#0C447C" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">sidecar.render</text>
+  <text x="542" y="288" font-size="10" fill="#185FA5" text-anchor="middle">status · directory · pageCount</text>
+</svg>

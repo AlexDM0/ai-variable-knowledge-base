@@ -1,0 +1,199 @@
+<!--
+  card-loop.svg — one processing session across its five roles: the human, the orchestrator, the
+  describer, the checker and the card writer, with every other agent as the card's only reader.
+  Every fact drawn here was verified against these repo-rooted sources:
+
+  - "the human runs `vkb sync`, the agent never does"  ->  skill/SKILL.md
+    ("The sync ran in someone else's terminal, so its output is not yours to read")
+    and skill/process-batch.workflow.js meta.whenToUse ("the user syncs; you never do").
+  - `vkb new` is the authoritative worklist, and `vkb batch prepare` turns it into three stages in
+    this order — describe, verify-pictures, create — each written as scripts, the describe and
+    create stages with their packets inside (verify-pictures embeds none)
+                                                        ->  skill/SKILL.md command table;
+                                                            cli/batch/BatchCommand.ts (BATCH_STAGES).
+  - `vkb index` runs after each picture stage, because the next stage prepares from
+    index/pictures.json                                 ->  skill/process-batch.workflow.js
+                                                            (nextSteps of runPictureBatch).
+  - the describer looks at each crop, twenty keys to an agent, and writes what it shows through
+    `vkb picture fill`, its only write command          ->  skill/process-batch.workflow.js
+                                                            (describerAgent, PICTURES_PER_DESCRIBER).
+  - the checker is handed the crop and the stored description and nothing else, records a verdict
+    through `vkb picture verify`, and may not rewrite  ->  skill/process-batch.workflow.js
+                                                            (pictureVerifierAgent).
+  - the card packet reaches the writer inside its opening prompt, so no turn is spent fetching it:
+    the card as stored + field contract, the sidecar document map with every flagged anchor resolved
+    to its page-<N>.png, the tables in a grid, the glossary rows the document uses and the
+    candidates it does not define, the corpus conventions, and the extraction
+                                                        ->  cli/card/CardPacket.ts;
+                                                            lib/tooling/batch/GeneratedBatchWorkflow.ts;
+                                                            skill/process-batch.workflow.js
+                                                            (hasEmbeddedPacket).
+  - the writer has three turns — the pages, one fill, the result — and the pages it opens are every
+    one the packet ranks high and every one a value↔item claim it intends to write rests on,
+    whatever it ranks
+                                                        ->  skill/process-batch.workflow.js
+                                                            (buildCardTurnPlan).
+  - `vkb card fill "<card path>" [restamp flag]`, JSON on stdin; the restamp flag is the one way a
+    card's version moves forward                        ->  cli/card/CardCommand.ts (flag('restamp'));
+                                                            skill/SKILL.md command table.
+  - `vkb acronym` then `vkb glossary add`, additive, a competing meaning becomes a
+    conflict row keeping both readings                  ->  skill/process-batch.workflow.js
+                                                            (buildGroundRules command list); CLAUDE.md.
+  - only the writer opens a card, through `vkb card packet` and `vkb card fill`; Claude's file tools
+    are denied the summaries directory                  ->  lib/tooling/CardReadDenyRules.ts;
+                                                            lib/knowledge/card/CardSchema.ts
+                                                            (module docblock).
+  - every other agent meets a card only in `vkb search`: the card ranks its document (weight 2.5)
+    and shows no text — a card-chunk hit has an empty snippet, names the document with
+    "(matched on its summary)", and carries no card path, but does carry status and confidential
+                                                        ->  lib/knowledge/search/Bm25.ts
+                                                            (hitFromChunk, Hit.snippet);
+                                                            cli/search/SearchHit.ts
+                                                            (matchedOnItsSummary, describeSearchHit).
+  - nothing verifies a card: `vkb card verify` exits 1 ->  cli/card/CardCommand.ts
+                                                            (CARDS_ARE_NOT_VERIFIED).
+  - `vkb lint` checks anchors and the card rules        ->  skill/SKILL.md command table.
+  - `vkb new` with the done flag gates on the corpus-wide card lint, on documents with no card at
+    all ("unprocessedDocuments"), and on either picture collection being non-empty
+                                                        ->  cli/worklist/NewCommand.ts (flag('done')).
+  - "the index rebuilds when a card is newer than it"   ->  skill/SKILL.md (`vkb search`);
+                                                            CLAUDE.md design invariants.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="1150" viewBox="0 0 680 1150" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <title>Writing one vkb card, and how it is read</title>
+  <desc>A lane sequence in two bands. First the pictures: the human syncs, the orchestrator prepares the describe stage, a describer writes what each crop shows, and after vkb index a checker records a verdict on each description. Then the cards: the orchestrator prepares the create stage, the writer fills the card, and every other agent meets it only in vkb search, where it ranks its document and shows no text. A red divider marks that only the writer opens a card; the loop ends at vkb new --done.</desc>
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto">
+      <path d="M0,0 L8,4.5 L0,9 z" fill="#73726c"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="678" height="1148" rx="16" fill="#FAF9F5" stroke="#ECE7DC" stroke-width="1.5"/>
+
+  <text x="40" y="46" font-size="18" font-weight="500" fill="#3d3d3a">Writing one card, and how it is read</text>
+  <text x="40" y="68" font-size="13" fill="#73726c">five roles — the pictures are described and checked first, then the card is written</text>
+
+  <!-- lane boundaries, drawn under the boxes -->
+  <path d="M142,86 L142,1118" stroke="#EDE9DE" stroke-width="1"/>
+  <path d="M298,86 L298,1118" stroke="#EDE9DE" stroke-width="1"/>
+  <path d="M474,86 L474,496" stroke="#EDE9DE" stroke-width="1"/>
+  <path d="M474,538 L474,1118" stroke="#E4A9A9" stroke-width="1.4" stroke-dasharray="5 5"/>
+  <text transform="rotate(-90 461 1010)" x="461" y="1010" font-size="11" fill="#A32D2D" text-anchor="middle">only the writer opens a card</text>
+
+  <!-- band A lane headers -->
+  <rect x="40" y="86" width="96" height="26" rx="7" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="88" y="103" font-size="12" font-weight="500" fill="#444441" text-anchor="middle">Human</text>
+  <rect x="148" y="86" width="144" height="26" rx="7" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="220" y="103" font-size="12" font-weight="500" fill="#0C447C" text-anchor="middle">Orchestrator</text>
+  <rect x="304" y="86" width="144" height="26" rx="7" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="376" y="103" font-size="12" font-weight="500" fill="#633806" text-anchor="middle">Describer</text>
+  <rect x="492" y="86" width="148" height="26" rx="7" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="566" y="103" font-size="12" font-weight="500" fill="#444441" text-anchor="middle">Checker</text>
+
+  <!-- band B lane headers: the two agent lanes change hands -->
+  <path d="M304,504 L640,504" stroke="#E1DDD0" stroke-width="1"/>
+  <rect x="304" y="512" width="144" height="26" rx="7" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="376" y="529" font-size="12" font-weight="500" fill="#27500A" text-anchor="middle">Writer agent, 3 turns</text>
+  <rect x="492" y="512" width="148" height="26" rx="7" fill="#FAECE7" stroke="#F3D2C5"/>
+  <text x="566" y="529" font-size="12" font-weight="500" fill="#712B13" text-anchor="middle">Any other agent</text>
+
+  <!-- arrows -->
+  <path d="M88,162 L88,172 L220,172 L220,184" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M220,244 L220,254 L376,254 L376,266" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M376,326 L376,336 L220,336 L220,348" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M220,408 L220,418 L566,418 L566,430" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M566,490 L566,498 L220,498 L220,552" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M220,612 L220,636" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M376,712 L376,736" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="384" y="729" font-size="11" fill="#73726c">holds</text>
+  <path d="M376,796 L376,820" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M376,880 L376,904" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M448,850 L492,850" fill="none" stroke="#bfbdb0" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ah)"/>
+  <path d="M566,880 L566,904" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M376,964 L376,976 L220,976 L220,988" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M220,1040 L220,1052" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <!-- A1 human: vkb sync -->
+  <rect x="40" y="122" width="96" height="40" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="88" y="147" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">vkb sync</text>
+
+  <!-- A2 orchestrator: prepare describe -->
+  <rect x="148" y="184" width="144" height="60" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="220" y="205" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">vkb new</text>
+  <text x="220" y="222" font-size="12" fill="#185FA5" text-anchor="middle">then batch prepare</text>
+  <text x="220" y="237" font-size="12" fill="#185FA5" text-anchor="middle">describe</text>
+
+  <!-- A3 describer -->
+  <rect x="304" y="266" width="144" height="60" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="376" y="287" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">Describe crops</text>
+  <text x="376" y="304" font-size="12" fill="#854F0B" text-anchor="middle">20 keys to an agent</text>
+  <text x="376" y="319" font-size="12" fill="#854F0B" text-anchor="middle">vkb picture fill</text>
+
+  <!-- A4 orchestrator: index, prepare verify-pictures -->
+  <rect x="148" y="348" width="144" height="60" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="220" y="369" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">vkb index</text>
+  <text x="220" y="386" font-size="12" fill="#185FA5" text-anchor="middle">then batch prepare</text>
+  <text x="220" y="401" font-size="12" fill="#185FA5" text-anchor="middle">verify-pictures</text>
+
+  <!-- A5 checker -->
+  <rect x="492" y="430" width="148" height="60" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="566" y="451" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">Check each one</text>
+  <text x="566" y="468" font-size="12" fill="#5F5E5A" text-anchor="middle">crop + description only</text>
+  <text x="566" y="483" font-size="12" fill="#5F5E5A" text-anchor="middle">vkb picture verify</text>
+
+  <!-- B1 orchestrator: index, prepare create -->
+  <rect x="148" y="552" width="144" height="60" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="220" y="573" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">vkb index</text>
+  <text x="220" y="590" font-size="12" fill="#185FA5" text-anchor="middle">then batch prepare</text>
+  <text x="220" y="605" font-size="12" fill="#185FA5" text-anchor="middle">create</text>
+
+  <!-- B2 artefact: the packet, embedded -->
+  <rect x="148" y="636" width="308" height="76" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="302" y="657" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">the packet, in the prompt</text>
+  <text x="302" y="674" font-size="11" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">extraction parts · layout-risk anchors</text>
+  <text x="302" y="689" font-size="11" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">rendered page paths · tables</text>
+  <text x="302" y="704" font-size="11" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">glossary rows · conventions</text>
+
+  <!-- B3 writer: open the pages -->
+  <rect x="304" y="736" width="144" height="60" rx="8" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="376" y="757" font-size="14" font-weight="500" fill="#27500A" text-anchor="middle">Open the pages</text>
+  <text x="376" y="774" font-size="12" fill="#3B6D11" text-anchor="middle">ranked high, or that</text>
+  <text x="376" y="789" font-size="12" fill="#3B6D11" text-anchor="middle">a claim rests on</text>
+
+  <!-- B4 writer: vkb card fill -->
+  <rect x="304" y="820" width="144" height="60" rx="8" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="376" y="841" font-size="14" font-weight="500" fill="#27500A" text-anchor="middle">vkb card fill</text>
+  <text x="376" y="858" font-size="12" fill="#3B6D11" text-anchor="middle">JSON on stdin</text>
+  <text x="376" y="873" font-size="12" fill="#3B6D11" text-anchor="middle">--restamp when stale</text>
+
+  <!-- B5 writer: acronym + glossary add -->
+  <rect x="304" y="904" width="144" height="60" rx="8" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="376" y="925" font-size="14" font-weight="500" fill="#27500A" text-anchor="middle">vkb acronym</text>
+  <text x="376" y="942" font-size="12" fill="#3B6D11" text-anchor="middle">then vkb glossary add</text>
+  <text x="376" y="957" font-size="12" fill="#3B6D11" text-anchor="middle">a conflict keeps both</text>
+
+  <!-- B6 any other agent: vkb search -->
+  <rect x="492" y="820" width="148" height="60" rx="8" fill="#FAECE7" stroke="#F3D2C5"/>
+  <text x="566" y="841" font-size="14" font-weight="500" fill="#712B13" text-anchor="middle">vkb search</text>
+  <text x="566" y="858" font-size="12" fill="#993C1D" text-anchor="middle">the card ranks</text>
+  <text x="566" y="873" font-size="12" fill="#993C1D" text-anchor="middle">its document</text>
+
+  <!-- B7 artefact: the hit -->
+  <rect x="492" y="904" width="148" height="60" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="566" y="925" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">a hit, no card text</text>
+  <text x="566" y="942" font-size="11" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">doc · status</text>
+  <text x="566" y="957" font-size="11" fill="#5F5E5A" text-anchor="middle">matched on its summary</text>
+
+  <!-- B8 orchestrator: vkb lint -->
+  <rect x="148" y="988" width="144" height="52" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="220" y="1010" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">vkb lint</text>
+  <text x="220" y="1028" font-size="12" fill="#185FA5" text-anchor="middle">anchors and card rules</text>
+
+  <!-- B9 orchestrator: the done flag -->
+  <rect x="148" y="1052" width="144" height="60" rx="8" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="220" y="1073" font-size="14" font-weight="500" fill="#27500A" text-anchor="middle">vkb new --done</text>
+  <text x="220" y="1090" font-size="12" fill="#3B6D11" text-anchor="middle">zero lint errors, no</text>
+  <text x="220" y="1105" font-size="12" fill="#3B6D11" text-anchor="middle">card or picture owed</text>
+
+  <text x="340" y="1136" font-size="11" fill="#73726c" text-anchor="middle">Nothing verifies a card — a description is checked against its crop. The index rebuilds when a card is newer.</text>
+</svg>

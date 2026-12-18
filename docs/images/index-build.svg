@@ -1,0 +1,103 @@
+<!--
+  Every constant drawn here was read out of the source, not restated from memory.
+
+  one folder per document is the walk             lib/platform/ExtractionLayout.ts  walkExtractionFolders
+  the join is what buildIndex cuts                lib/knowledge/search/Bm25.ts  buildIndex (step 1)
+                                                  lib/content/extraction/FullText.ts  joinFullText
+  full.txt, and text.txt inside the same folder   lib/platform/ExtractionLayout.ts  FULL_TEXT_BASENAME
+  summaries/ and the .json card                   lib/constants/CorpusDefaults.ts  summaries_dir: 'summaries'
+                                                  lib/knowledge/card/Card.ts  cardPathFor
+  chunkExtraction anchors: slide / sheet / page,
+  otherwise "part N" paragraph groups             lib/content/extraction/Text.ts  chunkExtraction
+  text chunk weight 1                             lib/content/extraction/Text.ts  chunkExtraction
+  paragraph group size 1500 chars                 lib/content/extraction/Text.ts  MAX_CHUNK_CHARS, groupParagraphs
+  card chunk weight 2.5, and a card has no other  lib/knowledge/search/Bm25.ts  buildIndex (card chunk)
+  one chunk per fenced block, weight 1            lib/knowledge/search/Bm25.ts  buildIndex (blocks loop)
+  a picture block carries image: <key>            lib/knowledge/search/Bm25.ts  buildIndex (blocks loop)
+  searchableTextOf strips image citations         lib/knowledge/card/CardRender.ts  searchableTextOf
+                                                  lib/knowledge/card/CardSchema.ts  withoutImageReferences
+  index file index/bm25.json                      lib/platform/Paths.ts  INDEX_DIR
+  the picture index is rebuilt beside it          lib/pipeline/Rebuild.ts  ensurePictureIndex
+                                                  lib/platform/Paths.ts  PICTURE_INDEX_FILE
+  index format version 22                         lib/knowledge/search/Bm25.ts  INDEX_FORMAT_VERSION
+  key doc#anchor#ordinal, textSha256 per chunk    lib/knowledge/search/Bm25.ts  buildIndex, searchMany
+  stopwords = union of the packs present          lib/knowledge/search/Bm25.ts  stopwordsForLanguagesPresent
+  matched before the lower-casing                 lib/content/language/Tokenize.ts  tokenize
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="576" viewBox="0 0 680 576" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <title>How the BM25 index is built</title>
+  <desc>Each document's joined text — full.txt inside its own extraction folder — and the summary cards are chunked separately and converge on one index file, index/bm25.json at format version 22, tokenized with the union of the stopword packs the corpus's languages contribute.</desc>
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto">
+      <path d="M0,0 L8,4.5 L0,9 z" fill="#73726c"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="678" height="574" rx="16" fill="#FAF9F5" stroke="#ECE7DC" stroke-width="1.5"/>
+
+  <text x="40" y="46" font-size="18" font-weight="500" fill="#3d3d3a">How the index is built</text>
+  <text x="40" y="68" font-size="13" fill="#73726c">two sources, one population — documents and the cards written about them</text>
+
+  <!-- sources -->
+  <rect x="50" y="92" width="250" height="44" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="175" y="113" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">the joined text</text>
+  <text x="175" y="129" font-size="11" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">_extracted/&lt;rel&gt;/full.txt</text>
+
+  <rect x="380" y="92" width="250" height="44" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="505" y="113" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">summary cards</text>
+  <text x="505" y="129" font-size="11" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">summaries/*.json</text>
+
+  <path d="M175,136 L175,160" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M505,136 L505,160" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <!-- the two chunkers -->
+  <rect x="50" y="160" width="250" height="44" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="175" y="181" font-size="12" font-weight="500" fill="#0C447C" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">chunkExtraction · joinFullText</text>
+  <text x="175" y="197" font-size="11" fill="#185FA5" text-anchor="middle">one chunk per anchor · one per fenced block</text>
+
+  <rect x="380" y="160" width="250" height="44" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="505" y="181" font-size="13" font-weight="500" fill="#0C447C" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">searchableTextOf</text>
+  <text x="505" y="197" font-size="11" fill="#185FA5" text-anchor="middle">the card's prose, in one fixed order</text>
+
+  <!-- distributors -->
+  <path d="M175,204 L175,216" fill="none" stroke="#bfbdb0" stroke-width="1.6"/>
+  <path d="M110,216 L240,216" fill="none" stroke="#bfbdb0" stroke-width="1.6"/>
+  <path d="M110,216 L110,240" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M240,216 L240,240" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <path d="M505,204 L505,240" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <!-- left chips: the anchor vocabularies -->
+  <rect x="50" y="240" width="120" height="34" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="110" y="261" font-size="12" fill="#0C447C" text-anchor="middle">slide</text>
+  <rect x="180" y="240" width="120" height="34" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="240" y="261" font-size="12" fill="#0C447C" text-anchor="middle">page</text>
+  <rect x="50" y="282" width="120" height="34" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="110" y="303" font-size="12" fill="#0C447C" text-anchor="middle">sheet</text>
+  <rect x="180" y="282" width="120" height="34" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="240" y="303" font-size="12" fill="#0C447C" text-anchor="middle">part N (±1500 chars)</text>
+  <text x="190" y="336" font-size="11" fill="#73726c" text-anchor="middle">weight 1 each · a block sits under its own unit's anchor</text>
+
+  <!-- right chips: what a card contributes -->
+  <rect x="430" y="240" width="150" height="48" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="505" y="261" font-size="12" font-weight="500" fill="#0C447C" text-anchor="middle">card chunk</text>
+  <text x="505" y="279" font-size="12" fill="#185FA5" text-anchor="middle">weight 2.5</text>
+  <text x="505" y="336" font-size="11" fill="#73726c" text-anchor="middle">one chunk per card, and a card has no other</text>
+
+  <!-- converge -->
+  <path d="M175,344 L175,360 L250,360 L250,386" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M505,344 L505,360 L430,360 L430,386" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="170" y="386" width="340" height="64" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="340" y="408" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">one search index</text>
+  <text x="340" y="426" font-size="12" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">index/bm25.json · format v23</text>
+  <text x="340" y="442" font-size="11" fill="#5F5E5A" text-anchor="middle">stats + chunks · key doc#anchor#ordinal · textSha256 per chunk</text>
+
+  <!-- the tokenizer's stopword list -->
+  <path d="M340,478 L340,454" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <rect x="140" y="478" width="400" height="52" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="340" y="501" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">stopwords = union of the packs present</text>
+  <text x="340" y="519" font-size="12" fill="#185FA5" text-anchor="middle">matched case-sensitively, before the lower-casing</text>
+
+  <text x="340" y="554" font-size="11" fill="#73726c" text-anchor="middle">a picture is a chunk of the document it sits in · index/pictures.json is rebuilt beside bm25.json</text>
+</svg>

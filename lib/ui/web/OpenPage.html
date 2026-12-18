@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vkb open</title>
+<!-- The page's entry, bundled by `Bun.build` in lib/ui/server/OpenServer.ts. Both stylesheets and the
+     script are files, never inline: the server's policy is `default-src 'self'`, and the page carries
+     no corpus text — everything it shows arrives over the session-gated API. Theme.css holds every
+     colour; OpenPage.css the layout, which writes none. -->
+<link rel="stylesheet" href="./Theme.css">
+<link rel="stylesheet" href="./OpenPage.css">
+<!-- The editing tabs' own layout — Labels, Sources, Config and the Operations panel — after the shell's, so it builds on it. Writes no colour either. -->
+<link rel="stylesheet" href="./EditingTabs.css">
+<script type="module" src="./Main.tsx"></script>
+</head>
+<body>
+<div id="root"></div>
+<noscript><p class="noscript">This page needs JavaScript: every view on it is built in the browser from the corpus's own data.</p></noscript>
+</body>
+</html>

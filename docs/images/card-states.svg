@@ -1,0 +1,124 @@
+<!--
+  card-states.svg — the life of one summary card.
+  Every fact drawn here was verified against these repo-rooted sources:
+
+  - absent to stub: `vkb sync` scaffolds a stub card for every active document that has an
+    extraction and no card                              ->  lib/knowledge/card/Card.ts
+                                                            (scaffoldCards, checkScaffoldPreconditions);
+                                                            cli/sync/SyncCommand.ts step 4.
+  - stub means "scaffolded, prose never written"        ->  cli/worklist/WorklistRecords.ts
+                                                            (CardState, card.isStub);
+                                                            lib/knowledge/lint/Lint.ts rule card-is-stub.
+  - stub to current: `vkb card fill`, fields as JSON on stdin
+                                                        ->  cli/card/CardCommand.ts.
+  - there is no state past current: nothing verifies a card, and `vkb card verify` exits 1
+                                                        ->  cli/card/CardCommand.ts
+                                                            (CARDS_ARE_NOT_VERIFIED).
+  - a card is a search signal: it ranks its document in `vkb search` and shows no text there, and
+    no agent reads it except through search             ->  lib/knowledge/card/CardSchema.ts
+                                                            (module docblock);
+                                                            lib/knowledge/search/Bm25.ts
+                                                            (hitFromChunk, Hit.snippet).
+  - STALENESS IS THE MANIFEST VERSION, NOT THE TEXT: a card is stale when card.sourceVersion is
+    below manifest.files[relpath].version, a serial over the SHA-256 of the whole SOURCE FILE
+                                                        ->  cli/worklist/WorklistRecords.ts
+                                                            (isCardStale, cardState); CLAUDE.md.
+  - stale back to current: `vkb card fill` with the restamp flag is the one way a card's
+    version ever moves forward                          ->  cli/card/CardCommand.ts
+                                                            (flag('restamp')).
+  - adopted: `vkb card move` stamps sourceVersion "adopted" (sentinel 0), which compares as
+    older than every document, so it reports alongside stale
+                                                        ->  lib/knowledge/card/Card.ts
+                                                            (ADOPTED_SOURCE_VERSION);
+                                                            cli/worklist/WorklistRecords.ts.
+  - document deleted: only a card whose EVERY source is deleted is removed, together with the
+    document's whole extraction folder                  ->  lib/knowledge/card/Card.ts
+                                                            (cardsWhoseDocumentsHaveAllLeft,
+                                                             removeExtractionArtifactsOf);
+                                                            cli/sync/SyncCommand.ts step 4a2.
+  - labelled ignored: the sweep deletes the card and that same folder — text, sidecar, archived
+    predecessor, pictures and rendered pages alike      ->  lib/corpus/label/LabelEnforcement.ts
+                                                            (applySourceLabels);
+                                                            lib/corpus/label/LabelPayloads.ts
+                                                            (LabelEnforcementSummary);
+                                                            lib/platform/ExtractionLayout.ts
+                                                            (removeExtractionFolder, the one delete
+                                                             both paths make).
+    It runs at every sync and at label commit           ->  cli/sync/SyncCommand.ts step 4b;
+                                                            lib/corpus/label/server/LabelRoutes.ts.
+  - re-extracting moves no manifest version, so it never makes a card stale
+                                                        ->  lib/pipeline/ExtractPass.ts
+                                                            (version-neutral `vkb extract`); CLAUDE.md.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="448" viewBox="0 0 680 448" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <title>The life of one vkb summary card</title>
+  <desc>A state machine running none, stub, current, with a stale branch driven by the document's manifest version, a note that a card is a search signal verified by nothing, and two red terminal states for a deleted document and one labelled ignored.</desc>
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto">
+      <path d="M0,0 L8,4.5 L0,9 z" fill="#73726c"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="678" height="446" rx="16" fill="#FAF9F5" stroke="#ECE7DC" stroke-width="1.5"/>
+
+  <text x="40" y="46" font-size="18" font-weight="500" fill="#3d3d3a">The life of one card</text>
+  <text x="40" y="68" font-size="13" fill="#73726c">what moves a card between states, and what ends it</text>
+
+  <!-- happy path arrows -->
+  <path d="M190,132 L265,132" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="227" y="126" font-size="11" fill="#73726c" text-anchor="middle">vkb sync</text>
+  <path d="M415,132 L490,132" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="452" y="126" font-size="11" fill="#73726c" text-anchor="middle">vkb card fill</text>
+
+  <!-- to stale, from current -->
+  <path d="M565,164 L565,186 L160,186 L160,220" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="362" y="180" font-size="11" fill="#73726c" text-anchor="middle">the document changed — its manifest version moved</text>
+  <!-- back from stale -->
+  <path d="M250,220 L250,208 L530,208 L530,164" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="390" y="202" font-size="11" fill="#73726c" text-anchor="middle">vkb card fill --restamp</text>
+
+  <!-- absent -->
+  <rect x="40" y="100" width="150" height="64" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="115" y="124" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">none</text>
+  <text x="115" y="142" font-size="12" fill="#5F5E5A" text-anchor="middle">no card for</text>
+  <text x="115" y="158" font-size="12" fill="#5F5E5A" text-anchor="middle">this document</text>
+
+  <!-- stub -->
+  <rect x="265" y="100" width="150" height="64" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="340" y="124" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">stub</text>
+  <text x="340" y="142" font-size="12" fill="#854F0B" text-anchor="middle">scaffolded,</text>
+  <text x="340" y="158" font-size="12" fill="#854F0B" text-anchor="middle">prose unwritten</text>
+
+  <!-- current -->
+  <rect x="490" y="100" width="150" height="64" rx="8" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="565" y="124" font-size="14" font-weight="500" fill="#27500A" text-anchor="middle">current</text>
+  <text x="565" y="142" font-size="12" fill="#3B6D11" text-anchor="middle">prose written,</text>
+  <text x="565" y="158" font-size="12" fill="#3B6D11" text-anchor="middle">version current</text>
+
+  <!-- stale -->
+  <rect x="40" y="220" width="240" height="68" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="160" y="244" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">stale · adopted</text>
+  <text x="160" y="262" font-size="12" fill="#854F0B" text-anchor="middle">the card's sourceVersion is behind</text>
+  <text x="160" y="278" font-size="12" fill="#854F0B" text-anchor="middle">the document's manifest version</text>
+
+  <!-- what a card is -->
+  <rect x="330" y="220" width="310" height="68" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="485" y="244" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">a card is a search signal</text>
+  <text x="485" y="262" font-size="12" fill="#5F5E5A" text-anchor="middle">it ranks its document in vkb search;</text>
+  <text x="485" y="278" font-size="12" fill="#5F5E5A" text-anchor="middle">no agent reads it, nothing verifies it</text>
+
+  <!-- terminal states -->
+  <text x="340" y="320" font-size="11" fill="#73726c" text-anchor="middle">terminal — reached from any state above</text>
+
+  <rect x="40" y="332" width="296" height="68" rx="8" fill="#FCEBEB" stroke="#F3D2D2"/>
+  <text x="188" y="356" font-size="14" font-weight="500" fill="#791F1F" text-anchor="middle">Document deleted</text>
+  <text x="188" y="374" font-size="12" fill="#A32D2D" text-anchor="middle">every source gone: the card, and the</text>
+  <text x="188" y="390" font-size="12" fill="#A32D2D" text-anchor="middle">document's whole extraction folder</text>
+
+  <rect x="364" y="332" width="276" height="68" rx="8" fill="#FCEBEB" stroke="#F3D2D2"/>
+  <text x="502" y="356" font-size="14" font-weight="500" fill="#791F1F" text-anchor="middle">Labelled ignored</text>
+  <text x="502" y="374" font-size="12" fill="#A32D2D" text-anchor="middle">the sweep removes the same set —</text>
+  <text x="502" y="390" font-size="12" fill="#A32D2D" text-anchor="middle">at label commit, and at every sync</text>
+
+  <text x="340" y="426" font-size="11" fill="#73726c" text-anchor="middle">Re-extracting a document moves no manifest version, so it never makes a card stale.</text>
+</svg>

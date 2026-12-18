@@ -1,0 +1,118 @@
+<!-- Facts drawn here, and the file each was verified against.
+     the dispatch table: .pptx .pptm .docx .docm .pdf .xlsx .msg ....... py/extract.py EXTRACTORS
+     anchor units slide / page / sheet, and none for .docx and .msg .... py/extract.py extract_pptx, extract_pdf, extract_xlsx, extract_docx, extract_msg
+     the text markers === Slide N === / Table N / Sheet: name ......... py/extract.py extract_pptx, extract_docx, extract_xlsx
+     both artefacts sit in the document's own folder, _extracted/<rel>/  lib/platform/ExtractionLayout.ts (EXTRACTION_TEXT_BASENAME, EXTRACTION_SIDECAR_BASENAME), py/extract.py sidecar_path
+     sidecar top level fields and their order ........................ py/extract.py write_sidecar
+     schemaVersion is 1 and extractorVersion is 13 ................... py/extract.py SIDECAR_SCHEMA_VERSION, EXTRACTOR_VERSION
+     the same 13 on the TypeScript side ............................. lib/content/extraction/ExtractionMeta.ts EXTRACTOR_VERSION
+     unit fields, including pictureRecords / hidden / renderedPage ... py/extract.py Extraction.add_unit
+     pictureCoverage, templatePictures, layoutRiskPriority .......... py/extract.py Extraction.rank_layout_risk
+     tables and tablesOmitted are written only when examined ........ py/extract.py write_sidecar, extract_pdf (tables_examined)
+     docx: headers footers trackedChanges emphasis comments links headings .. py/extract.py extract_docx
+     pptx: hidden renderedPage charts diagrams comments ............. py/extract.py extract_pptx, add_unit
+     pdf: tables links outline ..................................... py/extract.py extract_pdf
+     xlsx: spreadsheet comments .................................... py/extract.py extract_xlsx
+     msg adds no optional section .................................. py/extract.py extract_msg
+     language and render are carried over, written by TypeScript .... py/extract.py write_sidecar, lib/pipeline/ExtractPass.ts
+     only a bump that moves text changes a chunk digest, and vkb extract lists those . lib/pipeline/ExtractPass.ts ([text-changed] block) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="568" viewBox="0 0 680 568" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <title>What py/extract.py produces</title>
+  <desc>The extractor dispatch table fanning five format handlers into two artefacts — the extracted text with its markers and the JSON sidecar — with the sidecar's common and format-specific fields listed beside it.</desc>
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto">
+      <path d="M0,0 L8,4.5 L0,9 z" fill="#73726c"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="678" height="566" rx="16" fill="#FAF9F5" stroke="#ECE7DC" stroke-width="1.5"/>
+
+  <text x="40" y="32" font-size="18" font-weight="500" fill="#3d3d3a">What `py/extract.py` produces</text>
+  <text x="40" y="52" font-size="13" fill="#73726c">one dispatch table, five handlers, two artefacts per document</text>
+
+  <!-- hub -->
+  <rect x="235" y="66" width="210" height="40" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="340" y="84" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">py/extract.py --missing</text>
+  <text x="340" y="99" font-size="11" fill="#854F0B" text-anchor="middle">one extractor per extension</text>
+
+  <!-- fan-out -->
+  <path d="M340,106 L340,118" fill="none" stroke="#bfbdb0" stroke-width="1.6"/>
+  <path d="M98,118 L582,118" fill="none" stroke="#bfbdb0" stroke-width="1.6"/>
+  <path d="M98,118 L98,132" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M219,118 L219,132" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M340,118 L340,132" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M461,118 L461,132" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M582,118 L582,132" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="40" y="134" width="116" height="42" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="98" y="152" font-size="13" font-weight="500" fill="#633806" text-anchor="middle">.pptx · .pptm</text>
+  <text x="98" y="167" font-size="11" fill="#854F0B" text-anchor="middle">slide anchors</text>
+
+  <rect x="161" y="134" width="116" height="42" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="219" y="152" font-size="13" font-weight="500" fill="#633806" text-anchor="middle">.docx · .docm</text>
+  <text x="219" y="167" font-size="11" fill="#854F0B" text-anchor="middle">no anchors</text>
+
+  <rect x="282" y="134" width="116" height="42" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="340" y="152" font-size="13" font-weight="500" fill="#633806" text-anchor="middle">.pdf</text>
+  <text x="340" y="167" font-size="11" fill="#854F0B" text-anchor="middle">page anchors</text>
+
+  <rect x="403" y="134" width="116" height="42" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="461" y="152" font-size="13" font-weight="500" fill="#633806" text-anchor="middle">.xlsx</text>
+  <text x="461" y="167" font-size="11" fill="#854F0B" text-anchor="middle">sheet anchors</text>
+
+  <rect x="524" y="134" width="116" height="42" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="582" y="152" font-size="13" font-weight="500" fill="#633806" text-anchor="middle">.msg</text>
+  <text x="582" y="167" font-size="11" fill="#854F0B" text-anchor="middle">no anchors</text>
+
+  <!-- converge -->
+  <path d="M98,176 L98,190" fill="none" stroke="#bfbdb0" stroke-width="1.6"/>
+  <path d="M219,176 L219,190" fill="none" stroke="#bfbdb0" stroke-width="1.6"/>
+  <path d="M340,176 L340,190" fill="none" stroke="#bfbdb0" stroke-width="1.6"/>
+  <path d="M461,176 L461,190" fill="none" stroke="#bfbdb0" stroke-width="1.6"/>
+  <path d="M582,176 L582,190" fill="none" stroke="#bfbdb0" stroke-width="1.6"/>
+  <path d="M98,190 L582,190" fill="none" stroke="#bfbdb0" stroke-width="1.6"/>
+  <path d="M128,190 L128,204" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M232,190 L232,308 L222,308" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <!-- the two artefacts -->
+  <rect x="40" y="206" width="176" height="76" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="128" y="226" font-size="13" font-weight="500" fill="#444441" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">text.txt</text>
+  <text x="128" y="244" font-size="10" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">=== Slide N === (pptx)</text>
+  <text x="128" y="258" font-size="10" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">=== Table N === (docx)</text>
+  <text x="128" y="272" font-size="10" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">=== Sheet: name === (xlsx)</text>
+
+  <rect x="40" y="290" width="176" height="44" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="128" y="310" font-size="13" font-weight="500" fill="#444441" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">meta.json</text>
+  <text x="128" y="326" font-size="11" fill="#5F5E5A" text-anchor="middle">both in _extracted/&lt;rel&gt;/</text>
+
+  <!-- the sidecar field panel -->
+  <rect x="248" y="206" width="392" height="292" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="260" y="228" font-size="14" font-weight="500" fill="#444441">What the sidecar records</text>
+
+  <text x="260" y="248" font-size="10" fill="#5F5E5A" font-family="ui-monospace,Menlo,Consolas,monospace">schemaVersion 1 · extractorVersion 13 · extension</text>
+  <text x="260" y="262" font-size="10" fill="#5F5E5A" font-family="ui-monospace,Menlo,Consolas,monospace">anchors — unit · count · sheetNames</text>
+  <text x="260" y="276" font-size="10" fill="#5F5E5A" font-family="ui-monospace,Menlo,Consolas,monospace">units[] — anchor · textCharacters · flags</text>
+  <text x="320" y="290" font-size="10" fill="#5F5E5A" font-family="ui-monospace,Menlo,Consolas,monospace">charts · pictures · diagrams · tables</text>
+  <text x="320" y="304" font-size="10" fill="#5F5E5A" font-family="ui-monospace,Menlo,Consolas,monospace">pictureCoverage · templatePictures</text>
+  <text x="320" y="318" font-size="10" fill="#5F5E5A" font-family="ui-monospace,Menlo,Consolas,monospace">layoutRiskPriority · pictureRecords</text>
+  <text x="260" y="332" font-size="10" fill="#5F5E5A" font-family="ui-monospace,Menlo,Consolas,monospace">tables · tablesOmitted — absent for an untagged PDF</text>
+
+  <path d="M260,342 L628,342" stroke="#E1DDD0" stroke-width="1"/>
+  <text x="260" y="358" font-size="11" font-weight="500" fill="#5F5E5A">format-specific — absent means nobody looked</text>
+
+  <text x="260" y="376" font-size="10" fill="#5F5E5A" font-family="ui-monospace,Menlo,Consolas,monospace">.docx .docm — headers · footers · trackedChanges</text>
+  <text x="344" y="390" font-size="10" fill="#5F5E5A" font-family="ui-monospace,Menlo,Consolas,monospace">emphasis · comments · links · headings</text>
+  <text x="260" y="404" font-size="10" fill="#5F5E5A" font-family="ui-monospace,Menlo,Consolas,monospace">.pptx .pptm — charts · diagrams · comments</text>
+  <text x="344" y="418" font-size="10" fill="#5F5E5A" font-family="ui-monospace,Menlo,Consolas,monospace">per unit: hidden · renderedPage</text>
+  <text x="260" y="432" font-size="10" fill="#5F5E5A" font-family="ui-monospace,Menlo,Consolas,monospace">.pdf — tables · links · outline</text>
+  <text x="260" y="446" font-size="10" fill="#5F5E5A" font-family="ui-monospace,Menlo,Consolas,monospace">.xlsx — spreadsheet · comments</text>
+
+  <path d="M260,460 L628,460" stroke="#E1DDD0" stroke-width="1"/>
+  <rect x="260" y="466" width="368" height="24" rx="6" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="270" y="482" font-size="10" fill="#0C447C" font-family="ui-monospace,Menlo,Consolas,monospace">+ language · render</text>
+  <text x="618" y="482" font-size="10" fill="#185FA5" text-anchor="end">written by TypeScript</text>
+
+  <!-- banner -->
+  <rect x="40" y="512" width="600" height="36" rx="8" fill="#FAECE7" stroke="#F3D2C5"/>
+  <text x="340" y="535" font-size="12" fill="#712B13" text-anchor="middle">Only a bump that moves text changes a chunk's digest; vkb extract lists those under [text-changed].</text>
+</svg>

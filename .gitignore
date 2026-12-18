@@ -1,0 +1,8 @@
+# The shared Python venv (created by `vkb init` / setup.sh)
+.venv/
+node_modules/
+__pycache__/
+*.log
+.DS_Store
+.idea/
+.vscode/

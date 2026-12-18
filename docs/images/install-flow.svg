@@ -1,0 +1,140 @@
+<!-- Facts verified against, repo-rooted:
+       setup.sh              — the six numbered steps, their order and wording; step 2 runs
+                               bun install (the React vkb open's page is built from) and then
+                               bun link; step 5 optional and the only one that never exits;
+                               step 6 zsh/bash only. No step touches ~/.claude/.
+       setup.ps1             — the same steps numbered 1/5..5/5 on Windows (no completion step).
+       package.json          — "init": bun run vkb.ts init; "setup": bash setup.sh.
+       lib/tooling/Init.ts   — runInit's question order (working directory, source directory,
+                               corpus name), askDenseRetrievalOptIn (asked only when
+                               llama-server AND the default model are present),
+                               askLabelBeforeProcessing (always asked, default no),
+                               scaffoldWorkingDirectory, installSkillIntoWorkingDirectory (the
+                               skill and batch agent linked into <working directory>/.claude/,
+                               lib/tooling/SkillInstallation.ts), writePrivateSourceRoot,
+                               runFirstProcessingPass (mirror-only sync → vkb open, whose
+                               Labels tab labels the copy and whose Stop server ends it, exit 0,
+                               with Ctrl-C's 130 accepted too → full sync).
+       docs/reference.md     — the "Install flow" section this diagram replaces.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="1086" viewBox="0 0 680 1086" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <title>vkb install flow</title>
+  <desc>Two entry points, bun run init and bun run setup, converge on the idempotent tooling script; setup stops there, while init continues into two questions, the working-directory scaffold with the Claude skill and batch agent linked into its .claude/, the private source path, and a first sync that is preceded by a labelling session when asked for.</desc>
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto">
+      <path d="M0,0 L8,4.5 L0,9 z" fill="#73726c"/>
+    </marker>
+  </defs>
+
+  <!-- card -->
+  <rect x="1" y="1" width="678" height="1084" rx="16" fill="#FAF9F5" stroke="#ECE7DC" stroke-width="1.5"/>
+
+  <!-- heading -->
+  <text x="40" y="46" font-size="18" font-weight="500" fill="#3d3d3a">Installing vkb</text>
+  <text x="40" y="68" font-size="13" fill="#73726c">two entry points, one tooling check — init continues into the working directory</text>
+
+  <!-- entry chips -->
+  <rect x="40" y="90" width="190" height="34" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="135" y="112" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">bun run init</text>
+  <rect x="450" y="90" width="190" height="34" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="545" y="112" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">bun run setup</text>
+
+  <path d="M135,124 L135,146" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <!-- init's own questions -->
+  <rect x="40" y="146" width="380" height="56" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="230" y="170" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">vkb init asks, in order</text>
+  <text x="230" y="188" font-size="12" fill="#854F0B" text-anchor="middle">working directory · source directory · corpus name</text>
+
+  <path d="M230,202 L230,226" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M545,124 L545,226" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <!-- the tooling script -->
+  <rect x="40" y="226" width="600" height="300" rx="12" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="58" y="250" font-size="14" font-weight="500" fill="#444441">setup.sh / setup.ps1 — verify or install the tooling</text>
+  <text x="58" y="267" font-size="11" fill="#5F5E5A">idempotent, offers each install · 6 steps on macOS/Linux, 5 on Windows (no PowerShell completion)</text>
+
+  <rect x="58" y="280" width="564" height="34" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="72" y="302" font-size="14" font-weight="500" fill="#0C447C">1 · Bun ≥ 1.2</text>
+  <text x="608" y="302" font-size="12" fill="#185FA5" text-anchor="end">required</text>
+
+  <rect x="58" y="320" width="564" height="34" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="72" y="342" font-size="14" font-weight="500" fill="#0C447C">2 · bun install, then bun link → global vkb command</text>
+  <text x="608" y="342" font-size="12" fill="#185FA5" text-anchor="end">required</text>
+
+  <rect x="58" y="360" width="564" height="34" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="72" y="382" font-size="14" font-weight="500" fill="#0C447C">3 · Python venv + document parsers</text>
+  <text x="608" y="382" font-size="12" fill="#185FA5" text-anchor="end">required</text>
+
+  <rect x="58" y="400" width="564" height="34" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="72" y="422" font-size="14" font-weight="500" fill="#0C447C">4 · pdftotext (poppler)</text>
+  <text x="608" y="422" font-size="12" fill="#185FA5" text-anchor="end">required</text>
+
+  <rect x="58" y="440" width="564" height="34" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="72" y="462" font-size="14" font-weight="500" fill="#0C447C">5 · llama-server + embedding model</text>
+  <text x="608" y="462" font-size="12" fill="#185FA5" text-anchor="end">optional — never exits</text>
+
+  <rect x="58" y="480" width="564" height="34" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="72" y="502" font-size="14" font-weight="500" fill="#0C447C">6 · shell completion (zsh / bash)</text>
+  <text x="608" y="502" font-size="12" fill="#185FA5" text-anchor="end">offered</text>
+
+  <!-- the two tails -->
+  <path d="M555,526 L555,552" fill="none" stroke="#bfbdb0" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+  <rect x="470" y="552" width="170" height="52" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="555" y="576" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">tooling ready</text>
+  <text x="555" y="594" font-size="12" fill="#5F5E5A" text-anchor="middle">setup ends here</text>
+
+  <path d="M200,526 L200,552" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="40" y="552" width="390" height="56" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="235" y="576" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">asks: enable dense retrieval?</text>
+  <text x="235" y="594" font-size="12" fill="#854F0B" text-anchor="middle">only when llama-server and the model are present</text>
+
+  <path d="M235,608 L235,632" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="40" y="632" width="390" height="56" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="235" y="656" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">asks: label before processing?</text>
+  <text x="235" y="674" font-size="12" fill="#854F0B" text-anchor="middle">always asked · default no</text>
+
+  <path d="M235,688 L235,712" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="40" y="712" width="290" height="96" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="185" y="744" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">scaffold the working directory</text>
+  <text x="185" y="764" font-size="12" fill="#5F5E5A" text-anchor="middle">.vkb/config.json · kb/ · templates</text>
+  <text x="185" y="782" font-size="12" fill="#5F5E5A" text-anchor="middle">Claude skill + batch agent → .claude/</text>
+
+  <path d="M330,780 L366,780" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="370" y="752" width="270" height="56" rx="8" fill="#FAECE7" stroke="#F3D2C5"/>
+  <text x="505" y="776" font-size="14" font-weight="500" fill="#712B13" text-anchor="middle">store the source path</text>
+  <text x="505" y="794" font-size="12" fill="#993C1D" text-anchor="middle">~/.vkb/&lt;project-id&gt;/config.json</text>
+
+  <!-- branch -->
+  <path d="M505,808 L505,828" fill="none" stroke="#bfbdb0" stroke-width="1.6"/>
+  <path d="M170,828 L555,828" fill="none" stroke="#bfbdb0" stroke-width="1.6"/>
+  <path d="M170,828 L170,1010" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M555,828 L555,852" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="162" y="848" font-size="11" fill="#73726c" text-anchor="end">no</text>
+  <text x="563" y="848" font-size="11" fill="#73726c">yes</text>
+
+  <rect x="196" y="858" width="170" height="62" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="281" y="880" font-size="11" fill="#633806" text-anchor="middle">the one moment when</text>
+  <text x="281" y="896" font-size="11" fill="#633806" text-anchor="middle">excluding a folder</text>
+  <text x="281" y="912" font-size="11" fill="#633806" text-anchor="middle">costs nothing</text>
+
+  <rect x="400" y="852" width="240" height="56" rx="8" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="520" y="876" font-size="14" font-weight="500" fill="#27500A" text-anchor="middle">vkb sync --mirror-only</text>
+  <text x="520" y="894" font-size="12" fill="#3B6D11" text-anchor="middle">copy only — nothing extracted</text>
+
+  <path d="M520,908 L520,932" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="400" y="932" width="240" height="56" rx="8" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="520" y="956" font-size="14" font-weight="500" fill="#27500A" text-anchor="middle">vkb open — the Labels tab</text>
+  <text x="520" y="974" font-size="12" fill="#3B6D11" text-anchor="middle">commit, then Stop server</text>
+
+  <path d="M520,988 L520,1038 L460,1038" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="120" y="1010" width="340" height="56" rx="8" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="290" y="1034" font-size="14" font-weight="500" fill="#27500A" text-anchor="middle">first vkb sync</text>
+  <text x="290" y="1052" font-size="12" fill="#3B6D11" text-anchor="middle">extract · render · card · index</text>
+</svg>

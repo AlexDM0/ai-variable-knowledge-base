@@ -1,0 +1,105 @@
+<!-- Facts verified against, repo-rooted:
+       lib/tooling/SkillInstallation.ts — installSkillIntoWorkingDirectory: the already-linked case
+                               (directoryLinksTo) is checked FIRST and reports nothing; anything
+                               else at <working directory>/.claude/skills/vkb is replaced through
+                               linkDirectory. The batch agent definition is linked as a single
+                               FILE to .claude/agents/vkb-document.md through linkOwnedFile, and a
+                               real file there that vkb did not write is left untouched and
+                               reported. Then the global install an earlier vkb made is removed:
+                               any link at ~/.claude/skills/vkb, a real directory there only when
+                               its SKILL.md declares name: vkb, and ~/.claude/agents/vkb-document.md
+                               only when it carries the marker or links into a skill/agents/.
+       lib/platform/Platform.ts — directoryLinksTo, linkDirectory (symlink / junction / copy),
+                               removeLinkOrDirectory (a link removed as a link, never recursively),
+                               linkOwnedFile (symlink / copy / unchanged / foreign-file-left-alone).
+       lib/tooling/Init.ts   — runInit calls it after the scaffold; scaffoldWorkingDirectory
+                               git-ignores SKILL_INSTALL_PATHS.
+       lib/tooling/Update.ts — step 6 calls it; the .gitignore list carries SKILL_INSTALL_PATHS.
+       setup.sh, setup.ps1   — no longer touch ~/.claude/.
+       docs/reference.md     — the "How the Claude skill reaches a working directory" section.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="650" viewBox="0 0 680 650" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <title>How the Claude skill reaches a working directory</title>
+  <desc>Every vkb init and vkb update run reconciles the working directory's .claude/skills/vkb against the repo's skill directory: a link already pointing at this repo is left alone, and every other state is replaced by a symlink or, on Windows, a junction. The same step links the batch agent definition into .claude/agents/ and then removes the global install under ~/.claude/ that an earlier vkb made.</desc>
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto">
+      <path d="M0,0 L8,4.5 L0,9 z" fill="#73726c"/>
+    </marker>
+  </defs>
+
+  <!-- card -->
+  <rect x="1" y="1" width="678" height="648" rx="16" fill="#FAF9F5" stroke="#ECE7DC" stroke-width="1.5"/>
+
+  <!-- heading -->
+  <text x="40" y="46" font-size="18" font-weight="500" fill="#3d3d3a">How the Claude skill reaches a working directory</text>
+  <text x="40" y="68" font-size="13" fill="#73726c">the repo is the source of truth — each corpus links to it, nothing is installed globally</text>
+
+  <!-- trigger -->
+  <rect x="140" y="86" width="400" height="36" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="340" y="109" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">vkb init · vkb update — in the working directory</text>
+
+  <path d="M340,122 L340,138" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <!-- source of truth -->
+  <rect x="140" y="138" width="400" height="46" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="340" y="158" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">repo skill/ — the single source of truth</text>
+  <text x="340" y="175" font-size="12" fill="#185FA5" text-anchor="middle">SKILL.md · card-guide.md · batch-processing.md · agents/</text>
+
+  <!-- read the state of the linked skill -->
+  <text x="238" y="200" font-size="11" fill="#73726c" text-anchor="middle">what is at .claude/skills/vkb ?</text>
+  <path d="M340,184 L340,208 L165,208 L165,216" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <!-- rung 1: already correct -->
+  <rect x="40" y="216" width="250" height="38" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="165" y="240" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">a link to this repo's skill/</text>
+  <path d="M290,235 L334,235" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <rect x="340" y="210" width="300" height="50" rx="8" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="490" y="232" font-size="14" font-weight="500" fill="#27500A" text-anchor="middle">leave it — already current</text>
+  <text x="490" y="250" font-size="12" fill="#3B6D11" text-anchor="middle">idempotent on every run</text>
+
+  <!-- rungs 2-4: everything else is written -->
+  <rect x="40" y="260" width="250" height="38" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="165" y="284" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">absent — new install</text>
+
+  <rect x="40" y="302" width="250" height="38" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="165" y="326" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">a copy (Windows fallback)</text>
+
+  <rect x="40" y="344" width="250" height="38" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="165" y="368" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">a link to another checkout</text>
+
+  <path d="M290,279 L320,279" fill="none" stroke="#bfbdb0" stroke-width="1.6"/>
+  <path d="M290,321 L320,321" fill="none" stroke="#bfbdb0" stroke-width="1.6"/>
+  <path d="M290,363 L320,363" fill="none" stroke="#bfbdb0" stroke-width="1.6"/>
+  <path d="M320,279 L320,363" fill="none" stroke="#bfbdb0" stroke-width="1.6"/>
+  <path d="M320,321 L334,321" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <!-- the write -->
+  <rect x="340" y="295" width="300" height="52" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="490" y="316" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">remove the target as a link, then</text>
+  <text x="490" y="334" font-size="12" fill="#854F0B" text-anchor="middle">symlink (macOS / Linux) · junction (Windows)</text>
+
+  <path d="M490,347 L490,396" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <!-- result -->
+  <rect x="170" y="396" width="340" height="46" rx="8" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="340" y="416" font-size="14" font-weight="500" fill="#27500A" text-anchor="middle">.claude/skills/vkb → repo skill/</text>
+  <text x="340" y="434" font-size="12" fill="#3B6D11" text-anchor="middle">inside the working directory · git-ignored</text>
+
+  <path d="M340,442 L340,460" fill="none" stroke="#bfbdb0" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+  <text x="350" y="455" font-size="11" fill="#73726c">the same step links the batch agent</text>
+
+  <!-- the batch agent definition -->
+  <rect x="40" y="460" width="600" height="44" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="340" y="480" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">.claude/agents/vkb-document.md → skill/agents/vkb-document.md</text>
+  <text x="340" y="497" font-size="12" fill="#5F5E5A" text-anchor="middle">one file, beside project agents of your own — a file vkb did not write is left untouched</text>
+
+  <path d="M340,504 L340,522" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <!-- the global install retired -->
+  <rect x="40" y="522" width="600" height="56" rx="8" fill="#FAECE7" stroke="#F3D2C5"/>
+  <text x="340" y="545" font-size="14" font-weight="500" fill="#712B13" text-anchor="middle">then remove the global install an earlier vkb made</text>
+  <text x="340" y="565" font-size="12" fill="#993C1D" text-anchor="middle">~/.claude/skills/vkb · ~/.claude/agents/vkb-document.md — only what vkb provably wrote</text>
+
+  <text x="40" y="606" font-size="12" fill="#73726c">A link, never a copy: editing the repo updates the skill in every corpus instantly.</text>
+  <text x="40" y="624" font-size="12" fill="#73726c">Moving the checkout breaks the links until vkb update runs in each working directory.</text>
+</svg>

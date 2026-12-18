@@ -1,0 +1,18 @@
+{
+  // The page's own project: the DOM library and no Bun or Node types, so a page module reaching for
+  // `Bun.file` or `node:fs` fails to compile rather than failing in a browser. Strictness is the
+  // root's, inherited rather than restated, so the two projects cannot drift apart on it.
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": [],
+    "jsx": "react-jsx"
+  },
+  // `../Contracts.ts` by name: it is what the page imports, it gives this project an input before any
+  // page module exists (tsc refuses a project with none), and compiling it here is what proves every
+  // shape it declares — and everything it imports, type-only imports included — is environment-neutral.
+  "include": ["./**/*.ts", "./**/*.tsx", "../Contracts.ts"],
+  // Emptied on purpose: an inherited `exclude` is resolved against the root, and the root excludes
+  // exactly this folder.
+  "exclude": []
+}

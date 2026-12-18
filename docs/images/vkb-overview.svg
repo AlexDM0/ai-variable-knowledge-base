@@ -1,0 +1,83 @@
+<!--
+  vkb — top-level pipeline. Every fact drawn here was verified against the source named beside it.
+
+  "01 - Sources" / "02 - Knowledgebase" / "03 - Output"  DEFAULTS.docs_dir, kb_dir, output_dir  lib/constants/CorpusDefaults.ts
+  cards live under "summaries/"                          DEFAULTS.summaries_dir, SUMMARIES        lib/constants/CorpusDefaults.ts, lib/platform/Paths.ts
+  extractions live under "_extracted/"                   EXTRACTED = join(KB, '_extracted')       lib/platform/Paths.ts
+  search artefacts live under "index/"                   INDEX_DIR, BM25_FILE, DENSE_*_FILE       lib/platform/Paths.ts
+  commands sync / new / card / search / context          COMMAND_TABLE                            cli/CommandTable.ts
+  card subcommands packet / fill                         cardCommand dispatch                     cli/card/CardCommand.ts
+  hybrid is a flag on search, never a default            SEARCH_OPTION_NAMES                      cli/search/SearchCommand.ts
+  the mirror is byte-identical, source is never written  mirror()/MirrorStats                     lib/corpus/Mirror.ts, lib/corpus/SourceMirror.ts
+  a card is a search signal, verified by nothing         CARDS_ARE_NOT_VERIFIED; hitFromChunk     cli/card/CardCommand.ts, lib/knowledge/search/Bm25.ts
+  the output directory is write-only for the workflow    "A pack is written under the output directory, which is write-only for the workflow"  lib/publish/copilot/Brief.ts
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="466" viewBox="0 0 680 466" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <title>vkb: from a source folder to a cited answer</title>
+  <desc>Three stages. Ingest mirrors read-only source folders into 01 - Sources. Understand extracts text plus a JSON sidecar into _extracted and writes summary cards into summaries. Answer builds a BM25 and optional dense index and produces deliverables in 03 - Output that cite a document and an anchor. A deliverable saved back into the source folder returns as an ordinary document on the next sync.</desc>
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto">
+      <path d="M0,0 L8,4.5 L0,9 z" fill="#73726c"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="678" height="464" rx="16" fill="#FAF9F5" stroke="#ECE7DC" stroke-width="1.5"/>
+
+  <!-- heading -->
+  <text x="40" y="42" font-size="18" font-weight="500" fill="#3d3d3a">From a source folder to a cited answer</text>
+  <text x="40" y="62" font-size="13" fill="#73726c">three stages, one working directory</text>
+
+  <!-- return path: 03 - Output back to the source folder -->
+  <text x="404" y="82" font-size="11" fill="#73726c" text-anchor="middle">a deliverable saved back is just another document</text>
+
+  <!-- ============ band 1: ingest ============ -->
+  <rect x="40" y="104" width="572" height="104" rx="12" fill="#F3F1EA" stroke="#E8E5D9"/>
+  <text x="56" y="122" font-size="11" font-weight="500" fill="#8a8880" letter-spacing="0.8">INGEST</text>
+  <text x="326" y="122" font-size="11" fill="#73726c" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">vkb sync</text>
+
+  <path d="M308,163 L340,163" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="60" y="130" width="248" height="66" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="184" y="157" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">Source folders</text>
+  <text x="184" y="175" font-size="12" fill="#5F5E5A" text-anchor="middle">read-only, never written</text>
+
+  <rect x="344" y="130" width="248" height="66" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="468" y="157" font-size="13" font-weight="500" fill="#444441" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">01 - Sources/</text>
+  <text x="468" y="175" font-size="12" fill="#5F5E5A" text-anchor="middle">byte-identical working copy</text>
+
+  <!-- ============ band 2: understand ============ -->
+  <rect x="40" y="222" width="572" height="104" rx="12" fill="#F3F1EA" stroke="#E8E5D9"/>
+  <text x="56" y="240" font-size="11" font-weight="500" fill="#8a8880" letter-spacing="0.8">UNDERSTAND</text>
+  <text x="336" y="240" font-size="11" fill="#73726c" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">vkb new · card packet · card fill · glossary add</text>
+
+  <path d="M308,281 L340,281" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="60" y="248" width="248" height="66" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="184" y="270" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">Extract</text>
+  <text x="184" y="288" font-size="12" fill="#854F0B" text-anchor="middle">text + JSON sidecar per document</text>
+  <text x="184" y="305" font-size="11" fill="#854F0B" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">_extracted/</text>
+
+  <rect x="344" y="248" width="248" height="66" rx="8" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="468" y="270" font-size="14" font-weight="500" fill="#27500A" text-anchor="middle">Card</text>
+  <text x="468" y="288" font-size="12" fill="#3B6D11" text-anchor="middle">a search signal, read by no agent</text>
+  <text x="468" y="305" font-size="11" fill="#3B6D11" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">summaries/*.json</text>
+
+  <!-- ============ band 3: answer ============ -->
+  <rect x="40" y="340" width="572" height="104" rx="12" fill="#F3F1EA" stroke="#E8E5D9"/>
+  <text x="56" y="358" font-size="11" font-weight="500" fill="#8a8880" letter-spacing="0.8">ANSWER</text>
+  <text x="336" y="358" font-size="11" fill="#73726c" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">vkb search · vkb context</text>
+
+  <path d="M308,399 L340,399" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="60" y="366" width="248" height="66" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="184" y="388" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Index</text>
+  <text x="184" y="406" font-size="12" fill="#185FA5" text-anchor="middle">BM25 chunks, optional dense</text>
+  <text x="184" y="423" font-size="11" fill="#185FA5" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">index/</text>
+
+  <rect x="344" y="366" width="248" height="66" rx="8" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="468" y="392" font-size="14" font-weight="500" fill="#27500A" text-anchor="middle">Answer with document + anchor</text>
+  <text x="468" y="414" font-size="11" fill="#3B6D11" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">03 - Output/</text>
+
+  <!-- drawn last so the return path is not painted over by the band and box fills -->
+  <path d="M592,399 L626,399 L626,88 L184,88 L184,127" fill="none" stroke="#bfbdb0" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+</svg>

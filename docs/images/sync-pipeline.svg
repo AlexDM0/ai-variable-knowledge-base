@@ -1,0 +1,220 @@
+<!-- Facts drawn here, and the file each was verified against.
+     step order 0/1/1a/1b/2/2b/3/3a/3b/4/4a2/4b/4c/4d/5/5b/5c/6/8..10 ..... cli/sync/SyncCommand.ts (runSync)
+     an org chart is copied beside the knowledge base, never into the copy  cli/sync/SyncCommand.ts step 1, lib/corpus/SourceMirror.ts mountDirectoryFor
+     mirror.only returns before the empty.mount guard ................... cli/sync/SyncCommand.ts step 1a
+     empty mount + active manifest records is refused ................... cli/sync/SyncCommand.ts step 1b
+     reconcile is py/sync.py; classes new/changed/renamed/deleted ....... py/sync.py main (the events list it prints)
+     version = old_version + 1 on a changed document ................... py/sync.py main (version=old_version + 1)
+     the previous extraction is archived as previous.v<N>.txt ......... py/sync.py archive_extraction
+     changelog drift is re.emitted after the reconcile (step 2b) ....... cli/sync/SyncCommand.ts eventsMissingFromChangelog
+     extraction is py/extract.py with .missing ........................ cli/sync/SyncCommand.ts step 3
+     language + pre.render finish the sidecar, then py/pictures.py crops  lib/pipeline/ExtractPass.ts enrichExtractions, py/pictures.py (pictures/<key>.png)
+     sync.py moves the whole extraction folder; card and label follow . cli/sync/SyncCommand.ts step 3b
+     stub cards are scaffolded from manifest state .................... cli/sync/SyncCommand.ts step 4
+     a departed document loses card and extraction folder ............. cli/sync/SyncCommand.ts step 4a2
+     the label sweep runs before the index rebuild .................... cli/sync/SyncCommand.ts step 4b
+     picture index after the sweep, then known descriptions copied in . cli/sync/SyncCommand.ts step 4c (ensurePictureIndex, copyDescriptionsIntoFreshlyExtractedDocuments)
+     the join writes full.txt and prunes stale pictures/ entries ...... cli/sync/SyncCommand.ts step 4d, lib/content/extraction/FullText.ts writeFullTextForEveryDocument
+     the index is rebuilt only when something changed, a join included  cli/sync/SyncCommand.ts step 5 (joinsWritten)
+     expansion table then dense store, in that order .................. cli/sync/SyncCommand.ts steps 5b, 5c
+     the dense stage returns an outcome and never throws .............. lib/pipeline/DenseIndex.ts, lib/pipeline/CLAUDE.md
+     notices are reported and never acted on ......................... cli/status/CorpusNotices.ts
+     one folder per document under _extracted/ ....................... lib/platform/ExtractionLayout.ts (text.txt, meta.json, full.txt, pictures/, pages/)
+     artefact paths under the knowledge.base directory ............... lib/platform/Paths.ts (EXTRACTED, MANIFEST, CHANGELOG, INDEX_DIR, SUMMARIES, ORGCHARTS) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="992" viewBox="0 0 680 992" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <title>The vkb sync run</title>
+  <desc>The ordered stages of runSync — mirror, reconcile, extract, enrich and crop, follow renames, scaffold, sweep, picture index and copy-in, join, rebuild — with the artefact each stage writes on the right and the two branches that end the run early.</desc>
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto">
+      <path d="M0,0 L8,4.5 L0,9 z" fill="#73726c"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="678" height="990" rx="16" fill="#FAF9F5" stroke="#ECE7DC" stroke-width="1.5"/>
+
+  <text x="48" y="36" font-size="18" font-weight="500" fill="#3d3d3a">The `vkb sync` run</text>
+  <text x="48" y="58" font-size="13" fill="#73726c">the order runSync takes, and what each step leaves on disk</text>
+
+  <!-- spine connectors -->
+  <path d="M184,116 L184,127" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M184,168 L184,179" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M184,220 L184,231" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M184,294 L184,305" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M184,346 L184,357" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M184,398 L184,409" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M184,450 L184,461" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M184,502 L184,513" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M184,554 L184,565" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M184,606 L184,617" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M184,658 L184,669" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M184,710 L184,721" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M184,762 L184,773" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M184,814 L184,825" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M184,866 L184,877" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M184,918 L184,929" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <!-- side connectors -->
+  <path d="M320,148 L364,148" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M320,200 L364,200" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M320,263 L364,263" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M320,326 L364,326" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M320,378 L364,378" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M320,482 L364,482" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M320,638 L364,638" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M320,690 L364,690" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M320,742 L364,742" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M320,794 L364,794" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M320,846 L364,846" fill="none" stroke="#bfbdb0" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+  <path d="M320,898 L364,898" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <!-- 0 resolve -->
+  <rect x="48" y="76" width="272" height="40" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="58" y="94" font-size="11" fill="#185FA5"></text>
+  <text x="184" y="94" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Resolve sources and labels</text>
+  <text x="184" y="109" font-size="11" fill="#185FA5" text-anchor="middle">read once, used by every step below</text>
+
+  <!-- 1 mirror -->
+  <rect x="48" y="128" width="272" height="40" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="58" y="146" font-size="11" fill="#185FA5">1</text>
+  <text x="184" y="146" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Mirror each source</text>
+  <text x="184" y="161" font-size="11" fill="#185FA5" text-anchor="middle">read-only · an org chart goes to orgcharts/</text>
+
+  <rect x="368" y="128" width="272" height="40" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="504" y="146" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">--mirror-only stops here</text>
+  <text x="504" y="161" font-size="11" fill="#5F5E5A" text-anchor="middle">no manifest, extraction, card or index</text>
+
+  <!-- 1b empty mount -->
+  <rect x="48" y="180" width="272" height="40" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="58" y="198" font-size="11" fill="#185FA5">1b</text>
+  <text x="184" y="198" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Empty-mount guard</text>
+  <text x="184" y="213" font-size="11" fill="#185FA5" text-anchor="middle">mount mirrored empty, manifest still active?</text>
+
+  <rect x="368" y="180" width="272" height="40" rx="8" fill="#FCEBEB" stroke="#F3D2D2"/>
+  <text x="504" y="198" font-size="14" font-weight="500" fill="#791F1F" text-anchor="middle">Refuse the run</text>
+  <text x="504" y="213" font-size="11" fill="#A32D2D" text-anchor="middle">--accept-deletions is the deliberate answer</text>
+
+  <!-- 2 reconcile -->
+  <rect x="48" y="232" width="272" height="62" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="58" y="252" font-size="11" fill="#854F0B">2</text>
+  <text x="184" y="252" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">py/sync.py — reconcile</text>
+  <text x="184" y="269" font-size="12" fill="#854F0B" text-anchor="middle">NEW · CHANGED · RENAMED · DELETED</text>
+  <text x="184" y="285" font-size="11" fill="#854F0B" text-anchor="middle">version++ · previous.vN.txt · heal drift (2b)</text>
+
+  <rect x="368" y="243" width="272" height="40" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="504" y="261" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">The two ledgers</text>
+  <text x="504" y="276" font-size="11" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">manifest.json · changelog.jsonl</text>
+
+  <!-- 3 extract -->
+  <rect x="48" y="306" width="272" height="40" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="58" y="324" font-size="11" fill="#854F0B">3</text>
+  <text x="184" y="324" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">py/extract.py --missing</text>
+  <text x="184" y="339" font-size="11" fill="#854F0B" text-anchor="middle">this run's changes, plus earlier failures</text>
+
+  <rect x="368" y="306" width="272" height="40" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="504" y="324" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">The document's own folder</text>
+  <text x="504" y="339" font-size="11" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">_extracted/&lt;rel&gt;/text.txt · meta.json</text>
+
+  <!-- 3a enrich -->
+  <rect x="48" y="358" width="272" height="40" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="58" y="376" font-size="11" fill="#185FA5">3a</text>
+  <text x="184" y="376" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Finish the sidecar</text>
+  <text x="184" y="391" font-size="11" fill="#185FA5" text-anchor="middle">language · pre-render · py/pictures.py crops</text>
+
+  <rect x="368" y="358" width="272" height="40" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="504" y="376" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">Pages and picture crops</text>
+  <text x="504" y="391" font-size="11" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">pages/page-N.png · pictures/&lt;key&gt;.png</text>
+
+  <!-- 3b renames -->
+  <rect x="48" y="410" width="272" height="40" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="58" y="428" font-size="11" fill="#185FA5">3b</text>
+  <text x="184" y="428" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Follow every rename</text>
+  <text x="184" y="443" font-size="11" fill="#185FA5" text-anchor="middle">sync.py moves the folder · card · label</text>
+
+  <!-- 4 scaffold -->
+  <rect x="48" y="462" width="272" height="40" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="58" y="480" font-size="11" fill="#185FA5">4</text>
+  <text x="184" y="480" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Scaffold the missing cards</text>
+  <text x="184" y="495" font-size="11" fill="#185FA5" text-anchor="middle">metadata only — the prose stays a stub</text>
+
+  <rect x="368" y="462" width="272" height="40" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="504" y="480" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">Summary cards</text>
+  <text x="504" y="495" font-size="11" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">summaries/&lt;doc&gt;.json</text>
+
+  <!-- 4a2 departed -->
+  <rect x="48" y="514" width="272" height="40" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="58" y="532" font-size="11" fill="#185FA5">4a2</text>
+  <text x="184" y="532" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Drop departed documents</text>
+  <text x="184" y="547" font-size="11" fill="#185FA5" text-anchor="middle">the card, and the whole extraction folder</text>
+
+  <!-- 4b labels -->
+  <rect x="48" y="566" width="272" height="40" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="58" y="584" font-size="11" fill="#185FA5">4b</text>
+  <text x="184" y="584" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Enforce the source labels</text>
+  <text x="184" y="599" font-size="11" fill="#185FA5" text-anchor="middle">before the rebuild, never after it</text>
+
+  <!-- 4c picture index + copy-at-sync -->
+  <rect x="48" y="618" width="272" height="40" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="58" y="636" font-size="11" fill="#185FA5">4c</text>
+  <text x="184" y="636" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Index the pictures, copy in</text>
+  <text x="184" y="651" font-size="11" fill="#185FA5" text-anchor="middle">known descriptions copied, none replaced</text>
+
+  <rect x="368" y="618" width="272" height="40" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="504" y="636" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">Picture index, descriptions</text>
+  <text x="504" y="651" font-size="10" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">index/pictures.json · pictures/&lt;key&gt;.json</text>
+
+  <!-- 4d the join -->
+  <rect x="48" y="670" width="272" height="40" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="58" y="688" font-size="11" fill="#185FA5">4d</text>
+  <text x="184" y="688" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Write the joined texts</text>
+  <text x="184" y="703" font-size="11" fill="#185FA5" text-anchor="middle">every document · stale picture files pruned</text>
+
+  <rect x="368" y="670" width="272" height="40" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="504" y="688" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">The text agents read</text>
+  <text x="504" y="703" font-size="11" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">_extracted/&lt;rel&gt;/full.txt</text>
+
+  <!-- 5 index -->
+  <rect x="48" y="722" width="272" height="40" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="58" y="740" font-size="11" fill="#185FA5">5</text>
+  <text x="184" y="740" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Rebuild the BM25 index</text>
+  <text x="184" y="755" font-size="11" fill="#185FA5" text-anchor="middle">a change, a new join, new labels, or no index</text>
+
+  <rect x="368" y="722" width="272" height="40" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="504" y="740" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">Search index</text>
+  <text x="504" y="755" font-size="11" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">index/bm25.json</text>
+
+  <!-- 5b expansion -->
+  <rect x="48" y="774" width="272" height="40" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="58" y="792" font-size="11" fill="#185FA5">5b</text>
+  <text x="184" y="792" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Compile the expansions</text>
+  <text x="184" y="807" font-size="11" fill="#185FA5" text-anchor="middle">refreshed even when the index was not</text>
+
+  <rect x="368" y="774" width="272" height="40" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="504" y="792" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">Glossary expansions</text>
+  <text x="504" y="807" font-size="11" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">index/expansion.json</text>
+
+  <!-- 5c dense -->
+  <rect x="48" y="826" width="272" height="40" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="58" y="844" font-size="11" fill="#185FA5">5c</text>
+  <text x="184" y="844" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Refresh the dense store</text>
+  <text x="184" y="859" font-size="11" fill="#185FA5" text-anchor="middle">never throws — it degrades and says so</text>
+
+  <rect x="368" y="826" width="272" height="40" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="504" y="844" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">Dense store, if opted in</text>
+  <text x="504" y="859" font-size="11" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">index/dense.json · .vec · .scale</text>
+
+  <!-- 6 INDEX.md -->
+  <rect x="48" y="878" width="272" height="40" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="58" y="896" font-size="11" fill="#185FA5">6</text>
+  <text x="184" y="896" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Regenerate the catalogue</text>
+  <text x="184" y="911" font-size="11" fill="#185FA5" text-anchor="middle">from the manifest and the cards, every run</text>
+
+  <rect x="368" y="878" width="272" height="40" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="504" y="896" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">Corpus catalogue</text>
+  <text x="504" y="911" font-size="11" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">INDEX.md</text>
+
+  <!-- 8-10 notices -->
+  <rect x="48" y="930" width="272" height="40" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="58" y="948" font-size="11" fill="#5F5E5A">8–10</text>
+  <text x="184" y="948" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">Advisory notices</text>
+  <text x="184" y="963" font-size="11" fill="#5F5E5A" text-anchor="middle">reported, never acted on</text>
+</svg>

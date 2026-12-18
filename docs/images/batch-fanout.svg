@@ -1,0 +1,137 @@
+<!--
+  batch-fanout.svg — the three stages `vkb batch prepare` generates scripts for, in the order a
+  session runs them, from `skill/process-batch.workflow.js`.
+  Every fact drawn here was verified against these repo-rooted sources:
+
+  - three stages, in this order: describe, verify-pictures, create; `vkb batch prepare verify`
+    exits 1, because nothing verifies a card        ->  cli/batch/BatchCommand.ts
+                                                            (BATCH_STAGES, CARDS_ARE_NOT_VERIFIED).
+  - the orchestrator runs `vkb batch prepare <stage>`, which writes the stage's scripts with every
+    describe and create packet already embedded (verify-pictures embeds none), then runs the one
+    driver that starts them all, and owns lint and the checkpoint
+                                                        ->  cli/batch/BatchCommand.ts;
+                                                            lib/tooling/batch/GeneratedBatchWorkflow.ts;
+                                                            lib/tooling/batch/BatchDriverScript.ts;
+                                                            skill/batch-processing.md.
+  - `vkb index` runs after each picture stage, because the next stage prepares from what it
+    rebuilds: index/pictures.json, and the joined text a card agent searches
+                                                        ->  skill/process-batch.workflow.js
+                                                            (nextSteps of runPictureBatch);
+                                                            cli/batch/BatchCommand.ts.
+  - the phase label on each spawn is Describe, Check or Cards, and every agent runs on opus
+                                                        ->  skill/process-batch.workflow.js
+                                                            (describerAgent, pictureVerifierAgent,
+                                                             CARD_STAGES).
+  - both picture stages pack PICTURES_PER_DESCRIBER = 20 keys into one agent, and a key goes to
+    exactly one agent                                   ->  skill/process-batch.workflow.js
+                                                            (packPicturesIntoAgents).
+  - Describe: the agent looks at each crop and writes what it shows through `vkb picture fill`,
+    its only write command                              ->  skill/process-batch.workflow.js
+                                                            (describerAgent).
+  - Check: the crop and the stored description, nothing else; a verdict through
+    `vkb picture verify`, and never a rewrite           ->  skill/process-batch.workflow.js
+                                                            (pictureVerifierAgent).
+  - Cards: one agent per document and three turns — the pages, one fill, the result — because the
+    packet is in the prompt already; it searches in both languages at once (the Dutch and the
+    English flag together)                              ->  skill/process-batch.workflow.js
+                                                            (buildCardTurnPlan, hasEmbeddedPacket,
+                                                             buildGroundRules command list).
+  - the commands agents never run                       ->  skill/process-batch.workflow.js
+                                                            (SHARED_STATE_COMMANDS), verbatim:
+                                                            vkb sync, vkb new with the done flag,
+                                                            vkb index, vkb card move, vkb update,
+                                                            vkb config set, anything with force.
+  - never read SKILL.md, never hand-edit the glossary    ->  skill/process-batch.workflow.js
+                                                            (buildGroundRules prose).
+  - subagents search WITHOUT the hybrid flag: guidance, not one of the banned commands
+                                                        ->  skill/batch-processing.md.
+  - the outcome states, one per input: a document is written, blocked, dropped or notStarted; a
+    picture key is described (checked, in the check stage), blocked, dropped or notStarted
+                                                        ->  skill/process-batch.workflow.js
+                                                            (documentOutcomes; runPictureBatch
+                                                             stateByKey).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="548" viewBox="0 0 680 548" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <title>The vkb batch fan-out</title>
+  <desc>An orchestrator preparing three stages in order — Describe, Check, Cards — with vkb index between them, over a strip of commands the agents never run, and the four states an input can leave the batch in.</desc>
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto">
+      <path d="M0,0 L8,4.5 L0,9 z" fill="#73726c"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="678" height="546" rx="16" fill="#FAF9F5" stroke="#ECE7DC" stroke-width="1.5"/>
+
+  <text x="40" y="46" font-size="18" font-weight="500" fill="#3d3d3a">The batch fan-out</text>
+  <text x="40" y="68" font-size="13" fill="#73726c">three stages, prepared in order, and what an agent may not touch</text>
+
+  <!-- orchestrator -->
+  <rect x="140" y="92" width="400" height="50" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="340" y="114" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">Orchestrator</text>
+  <text x="340" y="132" font-size="12" fill="#185FA5" text-anchor="middle">vkb batch prepare &lt;stage&gt;, then runs its driver</text>
+
+  <!-- distribution rail -->
+  <path d="M340,142 L340,162" fill="none" stroke="#bfbdb0" stroke-width="1.6"/>
+  <path d="M134,162 L546,162" fill="none" stroke="#bfbdb0" stroke-width="1.6"/>
+  <path d="M134,162 L134,184" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M340,162 L340,184" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M546,162 L546,184" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <!-- stage to stage -->
+  <path d="M228,236 L244,236" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M434,236 L450,236" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <!-- Describe -->
+  <rect x="40" y="186" width="188" height="100" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="134" y="208" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">Describe</text>
+  <text x="134" y="224" font-size="10" fill="#854F0B" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">prepare describe</text>
+  <text x="134" y="244" font-size="12" fill="#854F0B" text-anchor="middle">20 picture keys per agent</text>
+  <text x="134" y="260" font-size="12" fill="#854F0B" text-anchor="middle">looks at each crop and</text>
+  <text x="134" y="276" font-size="12" fill="#854F0B" text-anchor="middle">writes vkb picture fill</text>
+
+  <!-- Check -->
+  <rect x="246" y="186" width="188" height="100" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="340" y="208" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">Check</text>
+  <text x="340" y="224" font-size="10" fill="#5F5E5A" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">prepare verify-pictures</text>
+  <text x="340" y="244" font-size="12" fill="#5F5E5A" text-anchor="middle">the crop and the description,</text>
+  <text x="340" y="260" font-size="12" fill="#5F5E5A" text-anchor="middle">nothing else</text>
+  <text x="340" y="276" font-size="12" fill="#5F5E5A" text-anchor="middle">vkb picture verify, no rewrite</text>
+
+  <!-- Cards -->
+  <rect x="452" y="186" width="188" height="100" rx="8" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="546" y="208" font-size="14" font-weight="500" fill="#27500A" text-anchor="middle">Cards</text>
+  <text x="546" y="224" font-size="10" fill="#3B6D11" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">prepare create</text>
+  <text x="546" y="244" font-size="12" fill="#3B6D11" text-anchor="middle">one agent per document</text>
+  <text x="546" y="260" font-size="12" fill="#3B6D11" text-anchor="middle">3 turns: pages, fill, result</text>
+  <text x="546" y="276" font-size="12" fill="#3B6D11" text-anchor="middle">searches in both languages</text>
+
+  <text x="340" y="308" font-size="11" fill="#73726c" text-anchor="middle">vkb index runs after each picture stage — the next stage prepares from what it rebuilds</text>
+
+  <!-- banned strip -->
+  <rect x="40" y="322" width="600" height="84" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="56" y="346" font-size="14" font-weight="500" fill="#444441">agents never run:</text>
+  <text x="56" y="366" font-size="11" fill="#5F5E5A" font-family="ui-monospace,Menlo,Consolas,monospace">vkb sync · vkb new --done · vkb index · vkb card move</text>
+  <text x="56" y="382" font-size="11" fill="#5F5E5A" font-family="ui-monospace,Menlo,Consolas,monospace">vkb update · vkb config set · anything with --force</text>
+  <text x="56" y="399" font-size="11" fill="#5F5E5A">never SKILL.md, never a hand edit of the glossary, and no --hybrid — a cold model load per agent</text>
+
+  <!-- outcomes -->
+  <text x="340" y="432" font-size="11" fill="#73726c" text-anchor="middle">every input — a document, or a picture key — leaves its stage in exactly one of these</text>
+
+  <rect x="40" y="442" width="138" height="56" rx="8" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="109" y="464" font-size="14" font-weight="500" fill="#27500A" text-anchor="middle">written</text>
+  <text x="109" y="484" font-size="12" fill="#3B6D11" text-anchor="middle">or described · checked</text>
+
+  <rect x="194" y="442" width="138" height="56" rx="8" fill="#FCEBEB" stroke="#F3D2D2"/>
+  <text x="263" y="464" font-size="14" font-weight="500" fill="#791F1F" text-anchor="middle">blocked</text>
+  <text x="263" y="484" font-size="12" fill="#A32D2D" text-anchor="middle">nothing written, a reason</text>
+
+  <rect x="348" y="442" width="138" height="56" rx="8" fill="#FCEBEB" stroke="#F3D2D2"/>
+  <text x="417" y="464" font-size="14" font-weight="500" fill="#791F1F" text-anchor="middle">dropped</text>
+  <text x="417" y="484" font-size="12" fill="#A32D2D" text-anchor="middle">the agent died or threw</text>
+
+  <rect x="502" y="442" width="138" height="56" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="571" y="464" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">not started</text>
+  <text x="571" y="484" font-size="12" fill="#854F0B" text-anchor="middle">budget ran out</text>
+
+  <text x="340" y="526" font-size="11" fill="#73726c" text-anchor="middle">Every agent runs on opus; the orchestrator prepares each stage, and runs vkb lint and vkb new --done at the end.</text>
+</svg>

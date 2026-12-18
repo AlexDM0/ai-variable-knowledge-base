@@ -1,0 +1,115 @@
+<!--
+  Every constant drawn here was read out of the source, not restated from memory.
+
+  tokenize, stopwords come from the index      lib/knowledge/search/Bm25.ts  (queryTokensFor)
+  stopwords = union of packs present, case-sensitive
+                                               lib/content/language/Tokenize.ts  (tokenize)
+                                               lib/knowledge/search/Bm25.ts  (stopwordsForLanguagesPresent)
+  literal weight 1.0                           lib/knowledge/search/util/QueryExpansionUtil.ts  LITERAL_WEIGHT
+  glossary weight 0.5, shared across tokens    lib/knowledge/search/util/QueryExpansionUtil.ts  GLOSSARY_WEIGHT
+  glossary table file index/expansion.json     lib/knowledge/search/ExpansionTableFile.ts
+  suffix / compound weight 0.35                lib/knowledge/search/util/QueryExpansionUtil.ts  FALLBACK_WEIGHT
+  fallbacks fire only on a literal with df 0,
+  and only when the candidate is indexed       lib/knowledge/search/util/QueryExpansionUtil.ts  expandQueryTokens
+                                               lib/knowledge/search/Bm25.ts  isIndexedTermIn
+  BM25 k1 = 1.5, b = 0.75                      lib/knowledge/search/util/Bm25Util.ts  BM25_K1, BM25_B
+  term weight multiplies its contribution      lib/knowledge/search/Bm25.ts  scoreQuery
+  chunk weight: card 2.5                       lib/knowledge/search/Bm25.ts  buildIndex (card chunk)
+  chunk weight: image 1                        lib/knowledge/search/Bm25.ts  buildIndex (images loop)
+  chunk weight: text 1                         lib/content/extraction/Text.ts  chunkExtraction
+  cap 3 chunks per document                    lib/knowledge/search/Bm25.ts  capChunksPerDocument
+  default limit 12                             lib/knowledge/search/Bm25.ts  DEFAULT_SEARCH_RESULT_LIMIT
+  hit key doc#anchor#ordinal                   lib/knowledge/search/Bm25.ts  searchMany
+                                               lib/knowledge/search/Hybrid.ts  fusionKeyOf
+  the "also" and "hybrid" flags                cli/search/SearchCommand.ts  SEARCH_OPTION_NAMES
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="774" viewBox="0 0 680 774" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <title>What a vkb search query becomes</title>
+  <desc>A query string is tokenized with the index's own stopwords, fanned into a literal at weight 1.0 plus glossary and fallback expansions at lower weights, scored by BM25 with k1 1.5 and b 0.75, multiplied by the chunk's weight, capped at three chunks per document and cut to twelve hits.</desc>
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto">
+      <path d="M0,0 L8,4.5 L0,9 z" fill="#73726c"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="678" height="772" rx="16" fill="#FAF9F5" stroke="#ECE7DC" stroke-width="1.5"/>
+
+  <text x="40" y="46" font-size="18" font-weight="500" fill="#3d3d3a">What a search query becomes</text>
+  <text x="40" y="68" font-size="13" fill="#73726c">one population, one ranking — and every addition weighed below the literal</text>
+
+  <!-- query string -->
+  <rect x="230" y="88" width="220" height="40" rx="8" fill="#F1EFE8" stroke="#E1DDD0"/>
+  <text x="340" y="113" font-size="14" font-weight="500" fill="#444441" text-anchor="middle">query string</text>
+
+  <path d="M340,128 L340,152" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <!-- tokenize -->
+  <rect x="140" y="152" width="400" height="56" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="340" y="176" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">tokenize with the index's own stopwords</text>
+  <text x="340" y="194" font-size="12" fill="#185FA5" text-anchor="middle">union of the language packs present · matched case-sensitively</text>
+
+  <!-- distributor into the fan -->
+  <path d="M340,208 L340,222" fill="none" stroke="#bfbdb0" stroke-width="1.6"/>
+  <path d="M133,222 L547,222" fill="none" stroke="#bfbdb0" stroke-width="1.6"/>
+  <path d="M133,222 L133,250" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M340,222 L340,250" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M547,222 L547,250" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <!-- the expansion fan -->
+  <rect x="40" y="250" width="186" height="88" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="133" y="274" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">literal</text>
+  <text x="133" y="294" font-size="12" fill="#854F0B" text-anchor="middle">weight 1.0</text>
+  <text x="133" y="311" font-size="12" fill="#854F0B" text-anchor="middle">what the reader typed</text>
+  <text x="133" y="328" font-size="12" fill="#854F0B" text-anchor="middle">never demoted</text>
+
+  <rect x="247" y="250" width="186" height="88" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="340" y="274" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">glossary phrase</text>
+  <text x="340" y="294" font-size="12" fill="#854F0B" text-anchor="middle">weight 0.5, shared</text>
+  <text x="340" y="311" font-size="12" fill="#854F0B" text-anchor="middle">across its tokens</text>
+  <text x="340" y="329" font-size="11" fill="#854F0B" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">index/expansion.json</text>
+
+  <rect x="454" y="250" width="186" height="88" rx="8" fill="#FAEEDA" stroke="#F2DDB0"/>
+  <text x="547" y="274" font-size="14" font-weight="500" fill="#633806" text-anchor="middle">suffix or compound</text>
+  <text x="547" y="294" font-size="12" fill="#854F0B" text-anchor="middle">weight 0.35</text>
+  <text x="547" y="311" font-size="12" fill="#854F0B" text-anchor="middle">only when df 0 and</text>
+  <text x="547" y="328" font-size="12" fill="#854F0B" text-anchor="middle">the guess is indexed</text>
+
+  <!-- merge back -->
+  <path d="M133,338 L133,354 L250,354 L250,380" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M340,338 L340,380" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+  <path d="M547,338 L547,354 L430,354 L430,380" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="190" y="380" width="300" height="56" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="340" y="404" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">BM25 — k1 1.5, b 0.75</text>
+  <text x="340" y="422" font-size="12" fill="#185FA5" text-anchor="middle">a term's weight multiplies its contribution</text>
+
+  <path d="M340,436 L340,460" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="190" y="460" width="300" height="48" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="340" y="480" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">× chunk weight</text>
+  <text x="340" y="498" font-size="12" fill="#185FA5" text-anchor="middle">card 2.5 · image 1 · text 1</text>
+
+  <path d="M340,508 L340,532" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="190" y="532" width="300" height="48" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="340" y="552" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">cap 3 chunks per document</text>
+  <text x="340" y="570" font-size="12" fill="#185FA5" text-anchor="middle">one rich deck cannot take the page</text>
+
+  <path d="M340,580 L340,604" fill="none" stroke="#bfbdb0" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <rect x="190" y="604" width="300" height="52" rx="8" fill="#EAF3DE" stroke="#D3E6BC"/>
+  <text x="340" y="627" font-size="14" font-weight="500" fill="#27500A" text-anchor="middle">top 12 hits</text>
+  <text x="340" y="646" font-size="11" fill="#3B6D11" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">doc#anchor#ordinal</text>
+
+  <!-- side tails -->
+  <path d="M250,656 L250,676 L185,676 L185,702" fill="none" stroke="#bfbdb0" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+  <path d="M430,656 L430,676 L495,676 L495,702" fill="none" stroke="#bfbdb0" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+
+  <rect x="40" y="702" width="290" height="52" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="185" y="725" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">--also: reciprocal rank fusion</text>
+  <text x="185" y="743" font-size="12" fill="#185FA5" text-anchor="middle">one more phrasing, one more list</text>
+
+  <rect x="350" y="702" width="290" height="52" rx="8" fill="#E6F1FB" stroke="#CFE2F6"/>
+  <text x="495" y="725" font-size="14" font-weight="500" fill="#0C447C" text-anchor="middle">--hybrid: a dense list</text>
+  <text x="495" y="743" font-size="12" fill="#185FA5" text-anchor="middle">joins the same fusion</text>
+</svg>
